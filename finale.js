@@ -11,7 +11,7 @@ const auto=async(x,ms,c)=>{put(cut(x),c);await wait(ms)};
 const pick=(x,o,c='')=>new Promise(r=>{const t=put(`${x?cut(x):''}<div class="op">${o.map((q,i)=>`<button data-c="${i}">${q}</button>`).join('')}</div>`,c);t.querySelectorAll('[data-c]').forEach(b=>b.onclick=e=>{e.stopPropagation();r(+b.dataset.c)})});
 const S=()=>C.S;
 // 전체 화면 그림. 휴대폰에서는 p% 위치를 가운데에 둡니다
-const art=(n,p=50)=>`<img class="full" alt="" src="img/${n}.webp" style="--p:${p}%">`;
+const art=(n,p=50)=>(U.seen&&U.seen(n),`<img class="full" alt="" src="img/${n}.webp" style="--p:${p}%">`);
 // ---------- 4막 ----------
 async function open4(){U.busy(1);const v=C.celiaVar(),t=F.CEL[v.k],R=x=>x.replace(/NAME은/g,J(v.n,'은/는')).replace(/NAME이었/g,J(v.n,'이었/였')).replace(/NAME/g,v.n),who=v.k==='wk'?{m:{k:'worker',t:0},solo:1}:{r:por?[v.k]:0,solo:1};
  if(v.k==='har'&&has('cg_celia')){cin('dark');await wait(500);await line('잿빛 회랑이, 불타고 있습니다.','',900);cin('art',art('cg_celia',46));await wait(2600);await line(t.open[0],'low',1200);await line(t.open[1],'low',1200);await out()}else{await scene({t:'불타는 회랑',x:R(t.open[0]),o:['계속'],...who,bg:'burn'});await scene({t:'문 앞에 선 사람',x:R(t.open[1]),o:['문을 지킨다'],...who,bg:'burn'})}
