@@ -12,7 +12,7 @@ function put(x,i,cx,by,s,flip,white){if(!ok(i))return;const w=i.naturalWidth*s,h
 let view='home',H=620,K=1.6,N={},sig='',back=null,front=null,sel=null,men=[],mapSig='',own=[];
 const font=(p,b)=>{c.font=`${b?700:600} ${Math.round(p*K)}px "IBM Plex Sans KR",sans-serif`};
 function text(x,s,px,py,p,col='#f4ece6',al='center'){font(p);x.font=c.font;x.textAlign=al;x.lineWidth=4*K/1.6;x.strokeStyle='#150f1acc';x.lineJoin='round';x.strokeText(s,px,py);x.fillStyle=col;x.fillText(s,px,py)}
-function size(){const w=cv.clientWidth||600;K=Math.max(1.1,W/w);H=view==='home'?(K>2?780:640):540;if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}sig='';}
+function size(){const w=cv.clientWidth||600;K=Math.max(1.1,W/w);H=view==='home'&&K>2?780:540;if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}sig='';}
 // 돌벽: 2픽셀 단위 도트 벽돌
 let seed=1;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 function wall(x,X,Y,w,h,base){const u=2;seed=Math.round(X*7+Y*13)+5;x.fillStyle=base;x.fillRect(X,Y,w,h);for(let r=0;r<h/18;r++){const o=r%2?22:0;for(let q=-1;q<w/44+1;q++){const a=X+q*44+o,b=Y+r*18,l=Math.max(X,a),e=Math.min(X+w,a+42),t=Math.min(Y+h,b+16);if(e<=l||t<=b)continue;x.fillStyle=`rgba(${rnd()<.5?'255,220,200':'10,0,20'},${rnd()*.09})`;x.fillRect(l,b,e-l,t-b)}x.fillStyle='rgba(8,0,14,.35)';x.fillRect(X,Math.min(Y+h-u,Y+r*18+16),w,u)}}
@@ -68,6 +68,9 @@ function terr(){const S=C.S,P=[['me',C.might()]];for(const f of S.foe)if(f.st!==
 // 2막 지도: 구역마다 주인의 색으로 칠합니다
 let rsel=null,sig2='',own2=[];const VR=()=>{if(own2.length)return;const R=Object.values(C.REG);for(let y=0;y<GY;y++)for(let x=0;x<GX;x++){const X=x*CS+10,Y=y*CS+10;let b=null,bd=1e9;for(const r of R){const d=Math.hypot(X-r.x,(Y-r.y)*1.2)*(r.t==='cap'?.86:1)+Math.sin(x*1.9+y*1.3)*7;if(d<bd){bd=d;b=r.id}}own2.push(X<30||X>930||Y<30||Y>512?null:b)}};
 const RI=(x,y,t)=>{const p=(...a)=>px(c,...a);c.fillStyle='rgba(12,6,16,.55)';c.fillRect(x-13,y-13,26,26);if(t==='gem'){p('#6fc6ee',x-6,y-7,5,14);p('#bfeaff',x-1,y-10,5,17);p('#4a93c4',x+4,y-3,4,10)}else if(t==='mana'){p('#8a55c0',x-9,y+2,18,6);p('#d9a6ff',x-2,y-9,4,13)}else if(t==='food'){p('#e8dcc4',x-2,y,4,8);p('#d06a5a',x-8,y-7,16,7)}else if(t==='gate'){p('#a9a0a8',x-9,y-8,5,17);p('#a9a0a8',x+4,y-8,5,17);p('#7c7280',x-9,y-10,18,5)}else if(t==='ruin'){p('#eec46a',x-7,y-7,14,14);p('#5a3a20',x-4,y-4,8,2);p('#5a3a20',x-4,y,8,2)}};
+// 지도 위의 주인: 둥근 문장 속 초상 [가운데 x, 위 y, 폭]
+const FACE={har:[270,0,330],orc:[270,0,400],dwa:[270,138,360],und:[270,0,330],kob:[270,44,400],me:[270,12,300],pal:[270,0,330],vam:[270,0,330],spi:[270,0,330],min:[270,0,400],gol:[270,0,400]};
+const crest=(id,x,y,r,on)=>{const i=img(id==='me'?'kaen.webp':'o_'+id+'.webp'),F=FACE[id];c.save();c.beginPath();c.arc(x,y,r+5,0,7);c.fillStyle='#140c18';c.fill();c.beginPath();c.arc(x,y,r,0,7);c.fillStyle='#2a2036';c.fill();c.clip();if(ok(i)){c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(i,F[0]-F[2]/2,F[1],F[2],F[2],x-r,y-r,2*r,2*r)}c.restore();c.beginPath();c.arc(x,y,r,0,7);c.lineWidth=on?6:4;c.strokeStyle=on?'#ffd36a':id==='me'?'#eec46a':COL[id];c.stroke()};
 function city(t){const S=C.S,b=ART.includes('map2')?img('map2.webp'):null;VR();if(b&&ok(b)){c.imageSmoothingEnabled=true;c.drawImage(b,0,0)}else{c.fillStyle='#16303a';c.fillRect(0,0,W,H);c.fillStyle='rgba(120,190,210,.07)';for(let i=0;i<40;i++)c.fillRect((i*197)%W,(i*83)%H+Math.sin(t/900+i)*3,60,3)}
  const q=reduce?0:t/1000,O=(x,y)=>x<0||y<0||x>=GX||y>=GY?null:own2[y*GX+x],o=k=>S.reg[k],s=K>2?3:2;
  for(let y=0;y<GY;y++)for(let x=0;x<GX;x++){const k=O(x,y);if(!k)continue;const w=o(k),X=x*CS,Y=y*CS;c.globalAlpha=rsel===k?.88:.58;c.fillStyle=w?COL[w]:'#4c5a60';c.fillRect(X,Y,CS,CS);if(w&&w!=='me'&&C.foe(w).st==='vassal'&&(x+y)%3===0){c.globalAlpha=.8;c.fillStyle=COL.me;c.fillRect(X,Y,CS,CS)}c.globalAlpha=1;
@@ -76,9 +79,9 @@ function city(t){const S=C.S,b=ART.includes('map2')?img('map2.webp'):null;VR();i
  for(const f of S.foe)if(f.st==='free'&&f.al){if(f.al==='me')L(G[f.id],G.home,'#9fe3b4',5,[14,8],-q*20);else if(f.id<f.al)L(G[f.id],G[f.al],'#ff9d8f',5,[4,8])}
  for(const k in G)if(S.act===2&&!['me'].includes(o(k))&&C.near(k)&&!(o(k)&&C.foe(o(k)).st==='vassal')){const r=G[k];c.strokeStyle=`rgba(255,226,150,${.45+Math.sin(q*3)*.25})`;c.lineWidth=3;c.beginPath();c.ellipse(r.x,r.y+4,30,16,0,0,7);c.stroke()}
  if(S.raid&&S.raid.id!=='hum'&&G[S.raid.id]){const a=G[S.raid.id],z=G[S.raid.reg||'home'];L(a,z,'#ff5a4e',9,[22,12],-q*60)}
- for(const k in G){const r=G[k],w=o(k),f=w&&w!=='me'&&C.foe(w);if(rsel===k){c.strokeStyle='#ffd36a';c.lineWidth=5;c.beginPath();c.ellipse(r.x,r.y+6,40,18,0,0,7);c.stroke()}
-  if(r.t==='home'){put(c,spr('lord'),r.x,r.y+16,s-.8);text(c,'흑린 교두보',r.x,r.y+16+14*K,13,'#ffe08a')}
-  else if(r.t==='cap'){const F=C.foe(k);if(F.st==='free'||F.st==='vassal'){put(c,spr(C.FD[k].u),r.x,r.y+16,s+(K>2?0:.5),r.x>480);text(c,r.n,r.x,r.y+16+14*K,13);text(c,F.st==='vassal'?'봉신':C.fm(F)+'',r.x,r.y+16+28*K,12,'#f0d6a4')}else text(c,r.n+(F.st==='absorb'?' (흡수)':' (폐허)'),r.x,r.y+8,12.5,F.st==='absorb'?'#ffe08a':'#a99aa2')}
+ for(const k in G){const r=G[k],w=o(k),f=w&&w!=='me'&&C.foe(w);if(rsel===k&&r.t!=='cap'){c.strokeStyle='#ffd36a';c.lineWidth=5;c.beginPath();c.ellipse(r.x,r.y+6,40,18,0,0,7);c.stroke()}
+  if(r.t==='home'){crest('me',r.x,r.y-14,K>2?36:30);text(c,'흑린 교두보',r.x,r.y+16+14*K,13,'#ffe08a')}
+  else if(r.t==='cap'){const F=C.foe(k);if(F.st==='free'||F.st==='vassal'){crest(k,r.x,r.y-18,K>2?42:36,press===k);text(c,r.n,r.x,r.y+16+14*K,13);text(c,F.st==='vassal'?'봉신':C.fm(F)+'',r.x,r.y+16+28*K,12,'#f0d6a4')}else text(c,r.n+(F.st==='absorb'?' (흡수)':' (폐허)'),r.x,r.y+8,12.5,F.st==='absorb'?'#ffe08a':'#a99aa2')}
   else{RI(r.x,r.y,r.t);if(K<2||rsel===k||C.near(k))text(c,r.n,r.x,r.y+15+11*K,11.5,w==='me'?'#ffe9c4':'#f3e9f2')}}}
 // 3막: 회의장. 가문을 누르면 이야기를 나눌 수 있습니다
 const SEAT={bel:[170,330],iol:[330,300],gra:[630,300],nok:[790,330]};
@@ -106,8 +109,8 @@ function foes(t){if(C.S.act===5)return deep(t);if(C.S.act===4)return field(t);if
  const M=CAP.me,line=(a,b,col,w,dash,off=0)=>{c.strokeStyle=col;c.lineWidth=w;c.setLineDash(dash||[]);c.lineDashOffset=off;c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke();c.setLineDash([])};
  for(const f of S.foe)if(f.st==='free'||f.st==='vassal'){const T=CAP[f.id];if(f.trade||f.st==='vassal'||f.trib)line(T,M,'#ffcf6b',6,[14,10],-q*30);if(f.pact>=S.day)line(T,M,'#ffffff',3,[4,8])}
  if(S.raid&&S.raid.id!=='hum'){for(const id of S.raid.id==='all'?S.raid.ids:[S.raid.id])if(C.foe(id).st==='free'){const T=CAP[id];line(T,M,'#ff5a4e',9,[22,12],-q*60);const u=(q*.4)%1;c.fillStyle='#ff5a4e';c.beginPath();c.arc(T[0]+(M[0]-T[0])*u,T[1]+(M[1]-T[1])*u,11,0,7);c.fill()}}
- const s=K>2?3:2;for(const f of S.foe){const[x,y]=CAP[f.id],D=C.FD[f.id];if(f.st==='gone'){text(c,'폐허',x,y,13,'#a99aa2');continue}if(f.st==='absorb'){put(c,spr(D.u),x,y+18,s);text(c,`${D.n} (흡수)`,x,y+18+15*K,12.5);continue}if(press===f.id){c.strokeStyle='#ffd36a';c.lineWidth=5;c.beginPath();c.ellipse(x,y+16,44,14,0,0,7);c.stroke()}put(c,spr(D.u),x,y+18,s+1,x>430);text(c,D.n,x,y+18+15*K,13);text(c,`${C.fm(f)}${f.st==='vassal'?' · 봉신':''}`,x,y+18+30*K,12,'#f0d6a4')}
- put(c,spr('lord'),M[0],M[1]+22,s-.5);text(c,'흑린궁',M[0],M[1]+22+15*K,14,'#ffe08a');text(c,`${C.might()} · ${C.myRank()}위`,M[0],M[1]+22+30*K,12,'#ffe9c4')}
+ const s=K>2?3:2;for(const f of S.foe){const[x,y]=CAP[f.id],D=C.FD[f.id];if(f.st==='gone'){text(c,'폐허',x,y,13,'#a99aa2');continue}if(f.st==='absorb'){put(c,spr(D.u),x,y+18,s);text(c,`${D.n} (흡수)`,x,y+18+15*K,12.5);continue}crest(f.id,x,y-24,K>2?54:46,press===f.id);text(c,D.n,x,y+18+15*K,13);text(c,`${C.fm(f)}${f.st==='vassal'?' · 봉신':''}`,x,y+18+30*K,12,'#f0d6a4')}
+ crest('me',M[0],M[1]-18,K>2?48:44);text(c,'흑린궁',M[0],M[1]+22+15*K,14,'#ffe08a');text(c,`${C.might()} · ${C.myRank()}위`,M[0],M[1]+22+30*K,12,'#ffe9c4')}
 const loop=t=>{if(C.S&&!Scene.pause){if(cv.clientWidth&&Math.abs(K-Math.max(1.1,W/cv.clientWidth))>.02)size();({home,army,foes,log:army})[view](t)}requestAnimationFrame(loop)};
 cv.addEventListener('click',e=>{const b=cv.getBoundingClientRect(),x=(e.clientX-b.left)*W/b.width,y=(e.clientY-b.top)*H/b.height;let hit=null;
  if(view==='home'){for(const k in N){const n=N[k];if(x>=n.x&&x<=n.x+n.w&&y>=n.y&&y<=n.y+n.h)hit={room:k}}}
