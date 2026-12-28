@@ -295,7 +295,7 @@ function guide(id,kind,did){const g=man(id);if(!g||g.t<3)return E('장군부터 
  S.guid=1;g.tg=(g.tg||0)+1;loyAdd(g,1);log(kind==='drill'?`${j(g.n,'이/가')} 신병 ${r.L.length}명을 훈련시켰습니다.`:kind==='pupil'?`${j(g.n,'이/가')} 제자 ${j(r.d.n,'을/를')} 지도했습니다.`:`${j(g.n,'이/가')} 전군을 사열했습니다. 다음 전투 공격력 +10%`,'g');return{ok:'',g,...r}}
 // 전투 뒤 정리: 전사, 회복, 영웅 각성, 충성도
 function settle(b){const r={win:b.end>0,dead:[],back:0,hero:null,hurt:[],saved:0},win=r.win,L=b.lord;S.must=0;
- const heal=b.me.filter(u=>u.sp==='heal'&&u.hp>0).length;let surv=(win?.4:b.def?.3:.1)+Math.min(.3,heal*.08);if(ms('plan',3))surv+=.12;if(L&&sk('reign',4))surv=1-(1-surv)/2;
+ const heal=b.me.filter(u=>u.sp==='heal'&&u.hp>0).length;let surv=(win?.4:b.def?.3:.1)+Math.min(.3,heal*.08);if(ms('plan',3))surv+=.12;if(b.grave)surv=1-(1-surv)*.8;if(L&&sk('reign',4))surv=1-(1-surv)/2;
  const mine=b.me.filter(u=>!u.lord),n0=mine.length;
  for(const u of mine){const m=man(u.id);if(!m)continue;m.war++;
   if(u.hp<=0){if(m.t>1){m.hurt=4;r.hurt.push(m.n);continue}if(R()<surv){r.back++;continue}{const q=m.sf&&man(m.sf);if(q)q.lp=m.n}r.dead.push(m.n+' ('+title(m)+')');note('fall',m.n);S.grave.unshift({n:m.n,k:title(m),d:S.day,tk:m.tc||S.dia.some(x=>x.k==='talk'&&x.a===m.n)?1:0});S.men.splice(S.men.indexOf(m),1);continue}
@@ -570,7 +570,7 @@ function g4B(k,ids,tac,co){const t=R4[k].t,mix={vil:['inf','arch'],town:['inf'],
  if(k==='c1')en.push(mk('knight',{n:'에드릭',boss:'edr',atk:120,hit:3,hp:3000,w:1.5}));if(k==='k')en.push(mk('priest',{n:'국왕 알데릭',boss:'ald',atk:130,hit:3,hp:3600,w:1}));
  const te=pick(Object.keys(TAC));return withCorps(B0(S.men.filter(m=>!m.hurt&&ids.includes(m.id)).map(m=>manU(m)),en,{tm:tac,te,kind:'g4',id:k}),co,t)}
 function attack4(k,ids,tac,co){const c=['wall','gate','keep','camp'].includes(R4[k].t)?2:1,e=need(c);if(e)return e;if(!near4(k))return E('이어진 길이 없습니다.');S.ap-=c;if(co)S.wr.cd[co]=S.day+4;return{b:g4B(k,ids,tac,co)}}
-function after4(b){const k=b.id,r=settle(b),w=S.wr;if(b.grave&&r.dead.length)r.dead=r.dead.filter(d=>{if(R()>.2)return true;r.back++;return false});if(r.win){w.own[k]=1;add('fame',6);log(`${j(R4[k].n,'을/를')} 점령했습니다.`,'g');const t=R4[k].t,e={vil:'vil4',town:'home4',abbey:'abbey',camp:'edric',keep:'register'}[t];if(e)S.ev.push({t:e,a:k});if(k==='f1'&&!S.flag.moon4)S.flag.moon4=1}else{w.pow*=.985;log(`${R4[k].n} 공격에 실패했습니다.`,'r')}check();return r}
+function after4(b){const k=b.id,r=settle(b),w=S.wr;if(r.win){w.own[k]=1;add('fame',6);log(`${j(R4[k].n,'을/를')} 점령했습니다.`,'g');const t=R4[k].t,e={vil:'vil4',town:'home4',abbey:'abbey',camp:'edric',keep:'register'}[t];if(e)S.ev.push({t:e,a:k});if(k==='f1'&&!S.flag.moon4)S.flag.moon4=1}else{w.pow*=.985;log(`${R4[k].n} 공격에 실패했습니다.`,'r')}check();return r}
 // 셀리아: 누가 문을 지키는가
 const celiaVar=()=>{const f=foe('har'),st=f?f.st:'gone';if(st==='vassal')return{k:'har',n:'셀리아',u:'harpy',v:'army'};if(st==='absorb'||st==='rebel')return{k:'har',n:'셀리아',u:'harpy',v:'alone'};const p=foe('kob');if(p&&p.st!=='gone'&&p.st!=='rebel')return{k:'kob',n:'피크',u:'kobold',v:'feather'};return{k:'wk',n:(S.ws[0]||{n:'네리'}).n,u:'worker',v:'feather'}};
 UNIT.worker={n:'일꾼',atk:10,hp:60,hit:1,w:1,v:1};
@@ -582,7 +582,7 @@ function retakeB(ids,tac,co){const en=[];let p=S.wr.pow*.45,i=0;while(p>0){const
 function afterRetake(b){const r=settle(b);if(r.win){S.wr.ph=2;log('잿빛 회랑을 되찾았습니다.','g')}else S.wr.pow*=.95;return r}
 // ---------- 5막: 심연의 바닥 ----------
 const party=()=>S.dp.men.map(man).filter(Boolean),upP=()=>S.dp.men.filter(id=>!S.dp.down.includes(id));
-const sendoff=()=>{const vs=S.f1.filter(f=>f.st==='vassal').map(f=>f.id),come=!vs.length?[]:[...vs,...S.hs.filter(h=>h.ally).map(h=>h.id)],lost=S.f1.filter(f=>f.st==='gone'||f.st==='absorb'||f.st==='rebel').map(f=>f.id),ab=S.f1.filter(f=>f.st==='absorb').length;return{come,lost,ab,kind:!vs.length?'none':vs.length>=8||!lost.length?'many':'some'}};
+const sendoff=()=>{const vs=S.f1.filter(f=>f.st==='vassal').map(f=>f.id),al=S.hs.filter(h=>h.ally).map(h=>h.id),come=!vs.length?al.filter(k=>S.fr.includes(k)):[...vs,...al],lost=S.f1.filter(f=>f.st==='gone'||f.st==='absorb'||f.st==='rebel').map(f=>f.id),ab=S.f1.filter(f=>f.st==='absorb').length;return{come,lost,ab,kind:!vs.length?'none':vs.length>=8||!lost.length?'many':'some'}};
 function dive(ids){if(!S.wr||!S.wr.end)return E('아직 내려갈 수 없습니다.');if(ids.length!==6&&ids.length<Math.min(6,fit().length))return E('여섯 명을 골라 주세요.');const so=sendoff();S.act=5;S.raid=null;S.ev=[];S.d5=S.day;S.dp={door:1,men:ids.slice(0,6),down:[],paid:[],gift:so.come.length,ab:so.ab,kind:so.kind,named:[],step:0,phase:0};S.lord.fat=0;S.lord.out=0;log('심연의 바닥으로 내려갑니다.','g');return{ok:1}}
 const PRICE={pow:{n:'권능 하나',d:'가장 높은 갈래의 마지막 권능을 내려놓습니다',ok:()=>Object.values(S.lord.sk).some(x=>x>0),f:()=>{const k=Object.keys(S.lord.sk).sort((a,b)=>S.lord.sk[b]-S.lord.sk[a])[0],s=SK[k].s[--S.lord.sk[k]];return`권능 “${s[0]}”${j(s[0],'이/가').slice(s[0].length)} 손에서 빠져나갔습니다.`}},
  man:{n:'병사 한 명의 길',d:'한 명이 여기서 돌아갑니다. 원정대가 줄어듭니다',ok:()=>party().length>2,f:()=>{const m=party().sort((a,b)=>manV(a)-manV(b))[0];S.dp.men=S.dp.men.filter(i=>i!==m.id);S.dp.down=S.dp.down.filter(i=>i!==m.id);S.dp.back=[...(S.dp.back||[]),m.n];return`${j(m.n,'이/가')} 문 앞에 남았습니다. “돌아오실 때까지, 여기 있겠습니다.”`}},
