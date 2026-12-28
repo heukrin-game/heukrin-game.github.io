@@ -68,7 +68,7 @@ const DUO={1:{t:'불 꺼진 갱도에서',bg:'bg_wild',x:['두 사람은 등불 
 const HW=[['“저… 도망갈 생각은 없어요. 여기 수프가, 여관보다 맛있어서요.”','“처음엔 무서웠는데, 다들 제 이름을 먼저 외워 주셨어요. 그게 좀… 이상했어요. 좋은 쪽으로요.”','“밤에 가끔 하늘이 보고 싶어요. 아, 불평은 아니에요.”'],['“보물 찾으러 왔다가 곡괭이를 쥐었습니다! 그래도 매일 마정석은 만지네요!”','“옛 동료들이 또 쳐들어오면 제가 문 앞에서 말해 보겠습니다. 밥 준다고요!”','“라미아 분들이랑 달리기 시합을 했습니다. 다리가 두 개나 있는데 졌습니다!”'],['“일한 만큼 받고, 다치면 쉬게 해 준다. 길드보다 낫습니다.”','“가시 함정, 세 번째 칸이 조금 헐겁습니다. 밟아 본 사람이라 압니다.”','“갑옷은 팔지 않고 두었습니다. 여기를 지킬 일이 생길지도 모르니까요.”'],['“몸값을 내 줄 사람이 없었어요. …그런데 여기서는, 자리를 하나 내 주셨네요.”','“고향에 편지를 썼어요. 잘 지낸다고. 어디인지는 못 적었지만요.”','“어제 옆자리 분이 제 몫의 빵을 남겨 두셨더라고요. 한참 못 먹었어요.”']];
 const sw0=T.sayWorker;T.sayWorker=w=>w.h&&HW[w.p]?HW[w.p][Math.floor(Math.random()*3)]:sw0(w);
 T.Q={AL,AWHY,PRE,RN,RD,REL,GRIEF,EPI,MED,QP,LSAY,FORK,TRAPX,FINDX,MEETX,CAMPX,BOSS,RELIC,REC,DUO};
-T.EV.rel=a=>{const p=Core.man(a.a)||{n:a.an},q=Core.man(a.b)||{n:a.bn};return{t:`${p.n}, ${q.n}: ${RN[a.k]}`,x:REL[a.k][a.v%3](p.n,q.n),o:[['지켜본다',RD[a.k],()=>`${j(p.n,'과/와')} ${j(q.n,'은/는')} ${j(RN[a.k],'이/가')} 되었습니다.`]]}};
+T.EV.rel=a=>{const p=Core.man(a.a)||{n:a.an},q=Core.man(a.b)||{n:a.bn};return{...(a.p?{scene:1,pose:['m','a'],bg:'barracks',cg:'cg_'+a.k}:0),t:`${p.n}, ${q.n}: ${RN[a.k]}`,x:REL[a.k][a.v%3](p.n,q.n),o:[['지켜본다',RD[a.k],()=>`${j(p.n,'과/와')} ${j(q.n,'은/는')} ${j(RN[a.k],'이/가')} 되었습니다.`]]}};
 T.EV.qx=()=>Core.qEvent();
 T.EV.qhome=a=>({t:'원정대가 돌아왔습니다',img:a.i||'ev_ruin',x:a.x,o:[['수고했다',a.d||'',()=>'병영에 오랜만에 불이 다 켜졌습니다.']]});
 if(typeof module!=='undefined')module.exports=T})();

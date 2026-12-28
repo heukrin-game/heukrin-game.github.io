@@ -601,8 +601,8 @@ const ballIn=()=>{S.ct.bq={n:ballN(),s:0,p:null,first:null}},ballSkip=()=>{S.ct.
 const ballMet=id=>id==='mir'||id==='ade'?(S.ct.ad||0)>0||id==='mir':!!((S.ct.sp||{})[id]||S.fr.includes(id)||(S.ct.bu[id]||[]).length||S.ct.hint[id]);
 const ballList=()=>{const q=S.ct.bq,L=[...S.foe.map(f=>f.id),'ade'];if(q.n===2&&q.s===1)L.push('mir');return L.filter(id=>id!==q.first)};
 const ballSet=()=>{const q=S.ct.bq;return q.p==='ade'?BL().A[Math.min(2,S.ct.ad||0)]:q.p==='mir'?BL().M:BL().D[q.p]};
-function ballStart(id){const q=S.ct.bq;if(!q||q.p||!ballList().includes(id))return E('지금은 함께할 수 없습니다.');q.p=id;q.m=0;q.pt=0;q.ok=0;if(id==='ade'||id==='mir')q.L=[0,1,2,3];else{const u=S.ct.bu[id]??=[],A=[0,1,2,3];if(!u.length)q.L=[0,...[1,2,3].sort(()=>R()-.5).slice(0,2),4];else q.L=[...[1,2,3].filter(i=>!u.includes(i)),...[1,2,3].filter(i=>u.includes(i)),0].slice(0,3).concat(4);S.ct.bu[id]=[...new Set([...u,...q.L])]}return{}}
-const ballNow=()=>{const q=S.ct.bq,n=q.L[q.m],m=ballSet()[q.p==='bel'&&n===4&&!S.ct.ad?5:n];return{x:typeof m[0]==='function'?m[0](S.ct.care||0):m[0],o:m[1],best:m[2],sec:m[3],r:m[4]}};
+function ballStart(id){const q=S.ct.bq;if(!q||q.p||!ballList().includes(id))return E('지금은 함께할 수 없습니다.');q.p=id;q.m=0;q.pt=0;q.ok=0;if(id==='ade'||id==='mir')q.L=[0,1,2,3];else{const u=S.ct.bu[id]??=[],A=[0,1,2,3];if(!u.length)q.L=[0,...(id==='bel'?[2,R()<.5?1:3].sort((x,y)=>x-y):[1,2,3].sort(()=>R()-.5).slice(0,2)),4];else q.L=[...[1,2,3].filter(i=>!u.includes(i)),...[1,2,3].filter(i=>u.includes(i)),0].slice(0,3).concat(4);S.ct.bu[id]=[...new Set([...u,...q.L])]}return{}}
+const ballNow=()=>{const q=S.ct.bq,n=q.L[q.m],cg={gra:4,bel:2,iol:0,nok:4}[q.p]===n||(q.p==='ade'&&n===0&&(S.ct.ad||0)>1)?'cg_'+q.p:0,m=ballSet()[q.p==='bel'&&n===4&&!S.ct.ad?5:n];return{x:typeof m[0]==='function'?m[0](S.ct.care||0):m[0],cg,o:m[1],best:m[2],sec:m[3],r:m[4]}};
 function ballMove(k){const q=S.ct.bq,m=ballNow(),g=k===m.best?3:k===m.sec?2:0;q.pt+=g;if(g)q.ok++;q.m++;return{x:m.r[k],g}}
 // 한 곡이 끝나면: 다음 회의의 지지, 비밀, 마지막 한마디
 function ballEnd(){const c=S.ct,q=c.bq,id=q.p,all=q.ok===4,G=[],v=q.pt*2;let last='';c.bb??={};
@@ -761,7 +761,7 @@ const TQ=()=>Tales.Q,relOf=m=>(m.rel||[]).map(r=>({...r,m:man(r.id)})).filter(r=
 const bondPt=(a,b,v)=>{if(!a||!b||a===b||a.t<1||b.t<1)return;const k=[a.id,b.id].sort((x,y)=>x-y).join();S.bd??={};S.bd[k]=(S.bd[k]||0)+v};
 // 점수가 쌓인 두 사람 사이에 관계가 생깁니다. 사흘에 한 번까지
 function relDay(){S.bd??={};if(S.act>4||S.day-(S.rld||0)<2||S.ev.length)return;const L=Object.entries(S.bd).filter(([k,v])=>v>=3).sort((a,b)=>b[1]-a[1]);for(const[k]of L){const[a,b]=k.split(',').map(x=>man(+x));if(!a||!b){delete S.bd[k];continue}if(!canRel(a)||!canRel(b)||(a.rel||[]).some(r=>r.id===b.id)||a.sf===b.id||b.sf===a.id)continue;
-  const kind=a.k===b.k&&R()<.45?'rival':R()<.5?'ally':'friend';(a.rel??=[]).push({id:b.id,k:kind,n:b.n});(b.rel??=[]).push({id:a.id,k:kind,n:a.n});delete S.bd[k];S.rld=S.day;S.ev.push({t:'rel',a:{a:a.id,b:b.id,an:a.n,bn:b.n,k:kind,v:S.day}});return}
+  const kind=a.k===b.k&&R()<.45?'rival':R()<.5?'ally':'friend';(a.rel??=[]).push({id:b.id,k:kind,n:b.n});(b.rel??=[]).push({id:a.id,k:kind,n:a.n});delete S.bd[k];S.rld=S.day;const pic=a.g!==b.g&&LAMIA.includes(a.k)&&LAMIA.includes(b.k)&&!(S.rp??={})[kind],[p,q]=pic&&a.g==='f'?[b,a]:[a,b];if(pic)S.rp[kind]=1;S.ev.push({t:'rel',a:{a:p.id,b:q.id,an:p.n,bn:q.n,k:kind,v:pic?{ally:2,friend:0,rival:0}[kind]:S.day,p:pic?1:0}});return}
  for(const k in S.bd)if(S.bd[k]<=0)delete S.bd[k];const K=Object.keys(S.bd);if(K.length>120)for(const k of K.sort((a,b)=>S.bd[a]-S.bd[b]).slice(0,60))delete S.bd[k]}
 // 소중한 사람을 잃으면: 사흘 동안, 한꺼번에 두 명까지
 function mourn(d,g){const kin=[...(d.rel||[]).map(r=>[man(r.id),r.k]),...S.men.filter(m=>m.sf===d.id).map(m=>[m,'sf']),...(d.sf?[[man(d.sf),'pu']]:[])].filter(x=>x[0]);if(!kin.length)return;const[a,k]=kin[0];g.by=a.n;g.say=pick(TQ().EPI[k]);
