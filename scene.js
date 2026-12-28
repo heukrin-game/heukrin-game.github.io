@@ -134,7 +134,7 @@ function foes(t){if(C.S.act===5)return deep(t);if(C.S.act===4)return field(t);if
  if(S.raid&&S.raid.id!=='hum'){for(const id of S.raid.id==='all'?S.raid.ids:[S.raid.id])if(C.foe(id).st==='free'){const T=CAP[id];line(T,M,'#ff5a4e',9,[22,12],-q*60);const u=(q*.4)%1;c.fillStyle='#ff5a4e';c.beginPath();c.arc(T[0]+(M[0]-T[0])*u,T[1]+(M[1]-T[1])*u,11,0,7);c.fill()}}
  const s=K>2?3:2;for(const f of S.foe){const[x,y]=CAP[f.id],D=C.FD[f.id];if(f.st==='gone'){text(c,'폐허',x,y,13,'#a99aa2');continue}if(f.st==='absorb'){put(c,spr(D.u),x,y+18,s);text(c,`${D.n} (흡수)`,x,y+18+15*K,12.5);continue}crest(f.id,x,y-24,K>2?54:46,press===f.id);text(c,D.n,x,y+18+15*K,13);text(c,`${C.fm(f)}${f.st==='vassal'?' · 봉신':''}`,x,y+18+30*K,12,'#f0d6a4')}
  crest('me',M[0],M[1]-18,K>2?48:44);text(c,'흑린궁',M[0],M[1]+22+15*K,14,'#ffe08a');text(c,`${C.might()} · ${C.myRank()}위`,M[0],M[1]+22+30*K,12,'#ffe9c4')}
-const loop=t=>{if(C.S&&!Scene.pause){if(cv.clientWidth&&Math.abs(K-Math.max(1.1,W/cv.clientWidth))>.02)size();({home,army,foes,log:army})[view](t)}requestAnimationFrame(loop)};
+const loop=t=>{if(C.S&&!Scene.pause){if(cv.width!==W||cv.clientWidth&&Math.abs(K-Math.max(1.1,W/cv.clientWidth))>.02)size();({home,army,foes,log:army})[view](t)}requestAnimationFrame(loop)};
 cv.addEventListener('click',e=>{const b=cv.getBoundingClientRect(),x=(e.clientX-b.left)*W/b.width,y=(e.clientY-b.top)*H/b.height;let hit=null;
  if(view==='home'){for(const k in N){const n=N[k];if(x>=n.x&&x<=n.x+n.w&&y>=n.y&&y<=n.y+n.h)hit={room:k}}}
  else if(view==='foes'&&C.S.act===2){let k=null,bd=46;for(const r of Object.values(C.REG)){const d=Math.hypot(x-r.x,y-r.y);if(d<bd){bd=d;k=r.id}}hit={reg:k||own2[Math.floor(y/CS)*GX+Math.floor(x/CS)]||null}}
