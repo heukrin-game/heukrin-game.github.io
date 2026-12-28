@@ -93,15 +93,20 @@ const PER=[{n:'수줍음',like:'praise',no:'joke'},{n:'호탕함',like:'joke',no
 const NAF=['네리','시아','이스라','마레','유나','아일라','니카','리에','미로','타샤','셀마','아루','베라','에다','키라','수리','야라','가야','미카','엘린','조라','코라','누리','루나','모나','비올','리사','힐다','메이','슈','페이','솔','비스','노아','테사','이레','다나','오르나','세라','이벨','마야','로사','하나','제나','티아','올가','파라','네아','소하','벨라','샤이','린','아샤','도라','메브','카야','이나','레아'];
 const NAM=['오르가','벨렌','다린','루카','토르','핀','카심','세드','브란','하산','파벨','고르','진','테오','라즈','몬','한','오딘','렌','보리스','두만','소렌','로웬','산','하르','델','이반','케일','에릭','잔','오스카','덴','아스','쿤','타르','로샨','엘바','가론','미르코','하킴','베른','오웬','칼','단테','시몬'];
 const NA=[...NAF,...NAM],OLDF=['shadow','guard'];
-const sexOf=(k,n)=>OLDF.includes(k)?'f':NAM.includes(n.split(' ').pop())?'m':'f';
-const NX=['','둘째 ','셋째 ','넷째 ','다섯째 '];
+const sexOf=(k,n)=>OLDF.includes(k)?'f':NAM.includes(baseN(n))?'m':'f';
+// 같은 이름을 잇는 병사는 제나, 제나 2세, 제나 3세로 이어집니다
+const baseN=n=>n.replace(/ \d+세$/,''),genN=n=>+(/ (\d+)세$/.exec(n)||[0,1])[1];
 
 let S;
 const MALE=.3;
 const lock=m=>Object.defineProperty(m,'g',{value:m.g,enumerable:true,writable:false,configurable:false});
 // 지금 남성이 모자라면 남성이, 넘치면 여성이 조금 더 잘 태어납니다.
 const newSex=L=>{return R()<cl(MALE+(MALE*(L.length+1)-L.filter(m=>m.g==='m').length)*.3,.03,.8)?'m':'f'};
-const newName=g=>{const P=g==='f'?NAF:NAM,A=[...S.men,...(S.ws||[]),...S.spec];let n='',i=0;do{n=(i>60?pick(NX.slice(1)):'')+pick(P);i++}while(i<160&&A.some(m=>m.n===n));return n};
+const nameSeen=()=>{const N={};for(const m of[...S.men,...(S.ws||[]),...S.spec,...S.grave]){const b=baseN(m.n);N[b]=Math.max(N[b]||0,genN(m.n))}return N};
+const newName=g=>{const P=g==='f'?NAF:NAM,N=S.nm??=nameSeen(),lo=Math.min(...P.map(n=>N[n]||0)),b=pick(P.filter(n=>(N[n]||0)===lo)),k=N[b]=lo+1;return b+(k>1?` ${k}세`:'')};
+// 예전 저장의 '둘째 제나'를 '제나 2세'로 바꿉니다. 뒤에 붙은 조사도 맞춥니다
+const NRX=new RegExp(`(둘째|셋째|넷째|다섯째) (${NA.slice().sort((a,b)=>b.length-a.length).join('|')})(?:(으로|로|이|가|은|는|을|를|과|와)(?=[ ,.\n]|$))?`,'g'),NJ={으로:'로',이:'가',은:'는',을:'를',과:'와'};
+const reName=o=>{for(const k in o){const v=o[k];if(typeof v==='string'){if(v.includes('째 '))o[k]=v.replace(NRX,(m,a,n,p)=>`${n} ${['둘째','셋째','넷째','다섯째'].indexOf(a)+2}세${p?NJ[p]||p:''}`)}else if(v&&typeof v==='object')reName(v)}};
 // 해골, 골렘, 거미족은 성별이 없습니다. 백린은 라미아처럼 3:7, 나머지 종족은 반반입니다
 const NOSEX=['bone','golem','weaver'],raceSex=k=>{const L=S.men.filter(m=>m.k===k),n=L.filter(m=>m.g==='m').length;return R()<cl(.5+(.5*(L.length+1)-.5-n)*.12,.1,.9)?'m':'f'};
 const mkMan=(k,loy)=>{const g=LAMIA.includes(k)?newSex(S.men.filter(m=>LAMIA.includes(m.k))):k==='pale'?newSex(S.men.filter(m=>m.k==='pale')):raceSex(k),n=newName(g);return lock({id:++S.uid,n,g,k,loy:loy??ri(38,55),xp:0,t:0,lv:1,p:ri(0,3),tr:null,hurt:0,war:0})};
@@ -628,7 +633,7 @@ function advise(){const a=[],i=income(),P=(t,w,tab,at)=>a.push({t,w,tab,at});
  const f=free().find(f=>f.id==='dwa'&&!f.trade);if(f&&S.gem>=10&&chance(f,'trade')>=50)P('무쇠 화로와 교역하세요',`성공률 ${chance(f,'trade')}%, 매일 마정석 +7`,'foes','foe.dwa');
  if(S.act>=3)return a.slice(0,3);const s=free().filter(f=>!known(f)).sort((x,y)=>fm(x)-fm(y))[0];if(s&&armyN()>8)P(`${FD[s.id].n}에 첩보를 보내세요`,'병력과 작전을 알면 승률이 보입니다','foes','foe.'+s.id);
  return a.slice(0,3)}
-const setS=v=>{S=v;if(v){v.act??=1;v.f1??=[];v.reg??={};v.ero??=0;v.mem??=[];v.memDay??=0;v.d2??=0;v.d3??=0;v.ct??=null;v.dia??=[];v.tk??={};v.rv??=0;v.vn??=0;v.guid??=0;v.meal??=1;v.fed??=1;v.fr??=[];if(v.ct){const c=v.ct;c.sp??={};c.sl??={};c.hint??={};c.last??=c.next-7;c.nt??=-1;c.mood??=null;c.bl??=c.n;c.deb??=null}v.must??=0;v.sold??=[];v.wr??=null;v.dp??=null;v.hs??=[];if(!v.vow){v.vow=[];if(v.flag.trace)v.vow.push('trace');if(v.won2)v.vow.push('bell')}if(v.bond.st>=5&&!v.vow.includes('stair'))v.vow.push('stair');const u=v.sec;u.sk??={home:0,plan:0,heart:0};u.pt??=0;u.got??=0;u.l??=1;secUp(1)}if(v)for(const m of v.men||[]){if(!m.g)m.g=sexOf(m.k,m.n);lock(m)}if(v){
+const setS=v=>{S=v;if(v){if(!v.nm&&v.men)reName(v);v.act??=1;v.f1??=[];v.reg??={};v.ero??=0;v.mem??=[];v.memDay??=0;v.d2??=0;v.d3??=0;v.ct??=null;v.dia??=[];v.tk??={};v.rv??=0;v.vn??=0;v.guid??=0;v.meal??=1;v.fed??=1;v.fr??=[];if(v.ct){const c=v.ct;c.sp??={};c.sl??={};c.hint??={};c.last??=c.next-7;c.nt??=-1;c.mood??=null;c.bl??=c.n;c.deb??=null}v.must??=0;v.sold??=[];v.wr??=null;v.dp??=null;v.hs??=[];if(!v.vow){v.vow=[];if(v.flag.trace)v.vow.push('trace');if(v.won2)v.vow.push('bell')}if(v.bond.st>=5&&!v.vow.includes('stair'))v.vow.push('stair');const u=v.sec;u.sk??={home:0,plan:0,heart:0};u.pt??=0;u.got??=0;u.l??=1;secUp(1)}if(v)for(const m of v.men||[]){if(!m.g)m.g=sexOf(m.k,m.n);lock(m)}if(v){
  // 이름 없던 옛 일꾼들에게 이름을 줍니다. 일한 날만큼 숙련도를 인정합니다.
  if(!v.ws){v.ws=[];const J=[];for(const k in JOB)for(let i=0;i<(v.job[k]||0);i++)J.push(k);for(let i=0;i<v.wk;i++)v.ws.push(mkW(J[i]||null,{sk:Math.min(45,Math.round(v.day*ri(10,25)/10)),loy:ri(45,62)}))}
  v.wtalk??=0;while(v.ws.length<v.wk)v.ws.push(mkW());for(const m of[...v.ws,...v.spec])lock(m);sync()}};
