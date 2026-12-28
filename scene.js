@@ -46,9 +46,9 @@ function deco(x,n,st,big){x.save();x.beginPath();x.rect(n.x,n.y,n.w,n.h);x.clip(
 const soot=(x,n)=>{x.save();x.beginPath();x.rect(n.x,n.y,n.w,n.h);x.clip();seed=Math.round(n.x*3+n.y)+9;for(let i=0;i<7;i++){const a=n.x+rnd()*n.w,b=n.f-rnd()*n.h*.7,z=26+rnd()*44,g=x.createRadialGradient(a,b,2,a,b,z);g.addColorStop(0,'rgba(4,2,4,.72)');g.addColorStop(1,'rgba(4,2,4,0)');x.fillStyle=g;x.fillRect(a-z,b-z,z*2,z*2)}for(let i=0;i<9;i++)px(x,rnd()<.5?'#ff7a2e':'#8c3018',n.x+rnd()*n.w,n.f-2-rnd()*16,3,3);x.restore()};
 function floorD(x,X,f,w,st){px(x,['#4a3d46','#5e4c56','#2c2238'][st],X,f,w,14);px(x,['#5a4c56','#8a7280','#e2b65a'][st],X,f,w,2);if(st===2){px(x,'#8c1f34',X+14,f+3,w-28,7);px(x,'#c23a4e',X+14,f+3,w-28,2)}}
 // 방 그림: 한 장에 네 칸(폐허, 복구, 궁전, 불탄 모습)이 옆으로 이어져 있습니다
-const RM=['mine','smelt','store','well','farm','dorm','nest','train','hall'];for(const k of RM)img('rm_'+k+'.webp');
+const RM=['mine','haul','smelt','store','well','farm','dorm','nest','train','hall'];for(const k of RM)img('rm_'+k+'.webp');
 // 칸 안에서 보여 줄 가운데 [넓은 화면, 폰]과 아래 끝
-const RF={mine:[0,0,244],smelt:[195,180,262],store:[150,150,266],well:[180,180,262],farm:[138,135,260],dorm:[140,130,264],nest:[165,95,250],train:[165,152,248]};
+const RF={mine:[0,0,244],haul:[180,165,262],smelt:[195,180,262],store:[150,150,266],well:[180,180,262],farm:[138,135,260],dorm:[140,130,264],nest:[165,95,250],train:[165,152,248]};
 const shade=(x,X,Y,w)=>{const g=x.createLinearGradient(0,Y,0,Y+34*K);g.addColorStop(0,'rgba(10,5,14,.6)');g.addColorStop(1,'rgba(10,5,14,0)');x.fillStyle=g;x.fillRect(X,Y,w,34*K)};
 function room(x,n,k,i){if(!RM.includes(k))return 0;const m=img('rm_'+k+'.webp');if(!ok(m))return 0;const F=RF[k],a=n.w/n.h,h=a>1.1?222:a>.9?250:270,b=Math.max(h,a>1.1?F[2]:a>.9?Math.min(272,F[2]+4):272),w=h*a,X=Math.max(0,Math.min(360-w,F[a>.9?0:1]-w/2));x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(m,i*360+X,b-h,w,h,n.x,n.y,n.w,n.h);shade(x,n.x,n.y,n.w);return 1}
 // 긴 복도: 같은 칸을 좌우로 뒤집어 가며 이어 붙입니다
