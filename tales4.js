@@ -77,7 +77,8 @@ const POOL=[
 // ---------- 그날 있었던 일에 맞는 밤 ----------
 const EVT=[
 ['e_sky',()=>S().bond.st>=3&&S().act<4,...T.NIGHT[3][0]],
-['e_fall',()=>S().grave[0]&&S().grave[0].d>=S().day-1,()=>`“${S().grave[0].n}의 침상을 정리했습니다. 베개 밑에서 이것이 나왔습니다. …주인님이 말을 걸어 주신 날을 적어 둔 종이입니다.”`,'c',[['비석 곁에 묻어 주자',()=>`“네.” 종이는 비석 아래에 묻혔습니다. ${J(S().grave[0].n,'은/는')} 그날들을 가지고 갔습니다.`,6],['내가 가지고 있겠다','미르네는 종이를 반듯하게 접어 카엔의 안주머니에 넣어 주었습니다. “무거우시면, 언제든 저에게 주세요.”',7]],6],
+['e_fallb',()=>S().grave[0]&&S().grave[0].d>=S().day-1&&S().grave[0].tk===0,()=>`“${S().grave[0].n}의 침상을 정리했습니다. 베개 밑에서 이것이 나왔습니다. …주인님께서 말을 걸어 주시면 드릴 인사를, 연습해 둔 종이입니다.”`,'c',[['뭐라고 적혀 있지',()=>`미르네가 소리 내어 읽었습니다. “「${S().grave[0].n}입니다. 잘 부탁드립니다.」 …이 줄만, 여섯 번입니다.”`,6],['내가 먼저 걸었어야 했다','“내일은, 아직 말씀 나누지 못한 아이부터 불러 두겠습니다.” 미르네는 종이를 접어 비석 아래에 묻었습니다.',7]],6],
+['e_fall',()=>S().grave[0]&&S().grave[0].d>=S().day-1&&S().grave[0].tk!==0,()=>`“${S().grave[0].n}의 침상을 정리했습니다. 베개 밑에서 이것이 나왔습니다. …주인님이 말을 걸어 주신 날을 적어 둔 종이입니다.”`,'c',[['비석 곁에 묻어 주자',()=>`“네.” 종이는 비석 아래에 묻혔습니다. ${J(S().grave[0].n,'은/는')} 그날들을 가지고 갔습니다.`,6],['내가 가지고 있겠다','미르네는 종이를 반듯하게 접어 카엔의 안주머니에 넣어 주었습니다. “무거우시면, 언제든 저에게 주세요.”',7]],6],
 ['e_fall2',()=>S().dia.filter(x=>x.k==='fall'&&x.d>=S().day-1).length>=4,'“오늘은 이름을 여러 번 적었습니다. 잉크가 마르지 않아서, 부채질을 했습니다.”','c',[['함께 적겠다','둘이 번갈아 적었습니다. 마지막 이름까지, 획 하나도 흘리지 않았습니다.',7],['내 탓이다','“아니요. 이름을 적는 것은 제 일이고, 기억하는 것은 저희 둘의 일입니다. 탓하는 일은 아무에게도 맡기지 않았습니다.”',7]],8],
 ['e_hero',()=>late('hero'),()=>`“${late('hero').a}의 이야기로 병영이 시끄럽습니다. 벌써 적이 두 배로 늘었더군요. 이야기 속에서요.”`,'a',[['내일이면 세 배겠군','“용도 나올 겁니다.” 정말로 다음 날에는 용이 나왔습니다.',5],['직접 칭찬해 줘야겠다','“한마디면 됩니다. 두 마디를 하시면 잠을 못 잘 겁니다.”',5]],5],
 ['e_up',()=>late('up'),()=>{const x=late('up');return`“${J(x.a,'이/가')} ${J(x.b,'이/가')} 되고 나서, 거울 앞에서 경례를 연습하더군요. 서른 번쯤이요.”`},'a',[['봤으면 말해 주지','“못 본 척했습니다. 저도 이 궁에 처음 온 날, 똑같이 했거든요.”',5],['경례가 좋아졌더라','“서른 번째 것이었습니다.”',5]],5],
@@ -101,7 +102,7 @@ const val=x=>typeof x==='function'?x():x,norm=e=>({id:e[0],x:val(e[2]),p:e[3],o:
 for(const k in T.NIGHT)T.NIGHT[k].forEach((q,i)=>{if(k==='3'&&i===0)return;POOL.push(['n'+k+i,k==='5'&&i===1?()=>S().bond.st===5&&S().act===2:()=>S().bond.st>=+k&&S().bond.st<=+k+2,...q])});
 T.NIGHT2[0].forEach((q,i)=>POOL.push(['m'+i,()=>S().act===2||(S().act===3&&i!==1&&i!==3),...q]));T.NIGHT2[1].forEach((q,i)=>EVT.push(['x'+i,()=>S().ero>=50,...q,8]));
 T.nightPick=()=>{const s=S(),K=s.tk||(s.tk={}),d=s.day,ok=e=>{try{return!!e[1]()}catch(x){return false}};
- const E=EVT.filter(e=>(K[e[0]]===undefined||(e[5]&&e[5]<900&&d-K[e[0]]>=e[5]*2+8))&&ok(e)),must=E.find(e=>['e_sky','e_fall2','e_fall'].includes(e[0]));let e=must;
+ const E=EVT.filter(e=>(K[e[0]]===undefined||(e[5]&&e[5]<900&&d-K[e[0]]>=e[5]*2+8))&&ok(e)),must=E.find(e=>['e_sky','e_fall2','e_fall','e_fallb'].includes(e[0]));let e=must;
  if(!e){const N=E.filter(q=>K[q[0]]===undefined);if(N.length&&Math.random()<.6)e=N[Math.floor(Math.random()*N.length)];else if(E.length&&Math.random()<.12)e=E[Math.floor(Math.random()*E.length)]}
  if(!e){const P=POOL.filter(ok),n=Math.min(...P.map(q=>(K['#'+q[0]]||0))),F=P.filter(q=>(K['#'+q[0]]||0)===n),A=F.filter(q=>q[0][0]==='a'),L=A.length&&Math.random()<.45?A:F;e=L[Math.floor(Math.random()*L.length)];K['#'+e[0]]=n+1}
  K[e[0]]=d;return norm(e)};

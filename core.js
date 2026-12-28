@@ -167,7 +167,7 @@ const teach=b=>{const u=S.sec;if(!u.pt)return E('배움 점수가 없습니다.'
 const bondAdd=n=>{S.bond.v=cl(S.bond.v+n,0,100);if(S.bond.st<BOND.length&&S.bond.v>=BOND[S.bond.st].at){S.bond.st++;if(S.bond.st===5)vow('stair');S.ev.push({t:'bond',a:S.bond.st})}};
 const lordNeed=()=>45*S.lord.lv;
 const lordXp=n=>{S.lord.xp+=n;while(S.lord.xp>=lordNeed()){S.lord.xp-=lordNeed();S.lord.lv++;S.lord.pt++;log(`카엔이 ${S.lord.lv}레벨이 되었습니다. 권능을 하나 고를 수 있습니다.`,'g')}};
-const learn=b=>{const l=S.lord;if(!l.pt)return E('권능 점수가 없습니다.');if(l.sk[b]>=4)return E('이 갈래를 모두 익혔습니다.');l.pt--;const s=SK[b].s[l.sk[b]++];log(`권능 “${s[0]}”을 익혔습니다.`,'g');return{ok:`${s[0]}: ${s[1]}`}};
+const learn=b=>{const l=S.lord;if(!l.pt)return E('권능 점수가 없습니다.');if(l.sk[b]>=4)return E('이 갈래를 모두 익혔습니다.');l.pt--;const s=SK[b].s[l.sk[b]++];log(`권능 “${s[0]}”${j(s[0],'을/를').slice(s[0].length)} 익혔습니다.`,'g');return{ok:`${s[0]}: ${s[1]}`}};
 const E=m=>({err:m}),need=n=>S.ap<n?E('오늘 쓸 행동력이 부족합니다. 하루를 보내면 다시 찹니다.'):null;
 // 호칭: 세력이 큰 주인만 이름을 부릅니다. 셀리아는 마지막까지 이름을 고집합니다.
 const call=id=>{const f=foe(id);if(f.st==='vassal')return'주군';if(id==='gol')return'……';if(id==='har')return'카엔';return fm(f)>might()?'카엔':'흑린궁주'};
@@ -182,8 +182,8 @@ function setJob(k,d){if(d>0&&idle()<1)return E('쉬는 일꾼이 없습니다.')
 function assign(){for(const w of S.ws)w.job=null;const J=S.job={mine:0,well:0,farm:0},Q=S.ws.slice().sort((a,b)=>b.r-a.r||b.sk-a.sk||a.id-b.id);let n=Q.length;
  const go=(w,k)=>{Q.splice(Q.indexOf(w),1);w.job=k;J[k]++;n--;return 1},put=k=>n>0&&J[k]<jobMax(k)?go(k==='farm'?Q[n-1]:Q[0],k):0;
  const F={bal:['mine','well','farm'],gem:['mine','farm','well'],mana:['well','mine','farm'],food:['farm','mine','well']}[S.auto.pol];for(const w of Q.filter(w=>w.r===2)){const k=F.find(k=>!chiefAt(k));if(k)go(w,k)}
- const want=S.auto.pol==='food'?10:S.food<30?6:1;while(income().net<want&&put('farm'));
- const o={bal:['mine','mine','well'],gem:['mine','mine','mine','mine','well'],mana:['well','well','mine'],food:['mine','well','mine']}[S.auto.pol];let i=0,f=0;while(n>0&&f<8){if(put(o[i++%o.length]))f=0;else f++}while(n>0&&put('farm'));sync()}
+ const full=S.food>cap()*.85,want=S.auto.pol==='food'?10:S.food<30?6:full?-S.food/25:1;while(income().net<want&&put('farm'));
+ const gr=S.gem/cap(),mr=S.mana/cap(),need=mr<gr*.6?['well','mine','well']:gr<mr*.6?['mine','mine','mine','well']:['mine','mine','well'];const o={bal:need,gem:['mine','mine','mine','mine','well'],mana:['well','well','mine'],food:['mine','well','mine']}[S.auto.pol];let i=0,f=0;while(n>0&&f<8){if(put(o[i++%o.length]))f=0;else f++}while(n>0&&put('farm'));sync()}
 function autoBuild(){const f=income();let q=[];if(f.net<2&&S.job.farm>=jobMax('farm'))q.push('farm');if(wkAll()>=wkMax())q.push('dorm');if(S.gem>=cap()*.95||f.gem>cap()*.4)q.unshift('store');if(armyN()>=armyMax()-1)q.push('nest');q.push(...['mine','well','smelt','haul','store','dorm','nest','farm','train'].sort((a,b)=>S.rm[a]-S.rm[b]));
  const k=q.find(k=>S.rm[k]<maxl());if(!k)return;const[g,m]=roomCost(k);if(S.gem>=g+15&&S.mana>=m+8)build(k,1);if(wkAll()<wkMax()&&S.gem>wkCost()+25)hire()}
 // 전문가: 일꾼 한 명이 전직합니다
@@ -209,7 +209,7 @@ function promo(m){const t=upT(m.t),T=TIER[t];if(m.t===1)return{t:2,n:'영웅',ok
 const ready=m=>{const p=promo(m);return!!(p&&p.ok)};
 function promote(id){const m=man(id),p=promo(m);if(!p||!p.ok)return E('아직 조건이 모자랍니다.');S.gem-=TIER[p.t].c;m.t=p.t;m.loy=cl(m.loy+5,0,100);if(m.t>2)note('up',m.n,p.n);log(`${j(m.n,'이/가')} ${j(title(m),'으로/로')} 승급했습니다.`,'g');check();return{ok:`${m.n}, ${j(p.n,'으로/로')} 승급!`,up:m}}
 // 대화: 성격에 맞는 말이 크게 통합니다
-function talk(id,how){const wk=wkr(id),m=wk||man(id)||S.spec.find(s=>s.id===id),p=PER[m.p];if(wk?S.wtalk:S.talked)return E('오늘은 이미 이야기를 나눴습니다.');if(wk)S.wtalk=1;else S.talked=1;const v=how===p.like?12:how===p.no?1:6;const b=m.loy;loyAdd(m,v);if(how==='advise'){if(wk)wk.sk=Math.min(100,wk.sk+6);else if(m.xp!==undefined)m.xp+=6}return{v:Math.round(m.loy-b),fit:how===p.like?2:how===p.no?0:1}}
+function talk(id,how){const wk=wkr(id),m=wk||man(id)||S.spec.find(s=>s.id===id),p=PER[m.p];if(wk?S.wtalk:S.talked)return E('오늘은 이미 이야기를 나눴습니다.');if(wk)S.wtalk=1;else{S.talked=1;m.tc=(m.tc||0)+1}const v=how===p.like?12:how===p.no?1:6;const b=m.loy;loyAdd(m,v);if(how==='advise'){if(wk)wk.sk=Math.min(100,wk.sk+6);else if(m.xp!==undefined)m.xp+=6}return{v:Math.round(m.loy-b),fit:how===p.like?2:how===p.no?0:1}}
 function feast(){const e=need(1);if(e)return e;if(S.food<30||S.gem<20)return E('식량 30과 마정석 20이 필요합니다.');S.ap--;S.food-=30;S.gem-=20;loyAll(6);bondAdd(1);log('병영에서 연회를 열었습니다.','g');return{ok:'병영이 웃음소리로 가득합니다. 모두의 충성도 +6'}}
 
 // ---------- 전투 ----------
@@ -260,7 +260,7 @@ function step(b){const M=live(b.me),N=live(b.en),h=[],up=TAC[b.tm].b===b.te?1.25
  b.rd++;chk(b);return h}
 const quake=(b,l,d)=>{const h=[];for(const u of live(b.en)){u.hp=Math.max(0,u.hp-d);h.push({s:'me',u:l,t:u,d,sk:1})}chk(b);return h};
 function skill(b){const l=b.me.find(u=>u.lord);if(!b.lord||!b.skill||!l||l.hp<=0)return[];b.skill--;return quake(b,l,10+3*S.lord.lv)}
-const chk=b=>{if(b.end)return;if(!live(b.en).length)b.end=1;else if(!live(b.me).length)b.end=-1;else if(b.rd>=45)b.end=b.def?1:-1};
+const chk=b=>{if(b.end)return;if(!live(b.me).length)b.end=-1;else if(!live(b.en).length)b.end=1;else if(b.rd>=45)b.end=b.def?1:-1};
 // 병사가 쓰러질 위기인가 (자동 참전)
 const danger=b=>live(b.me).some(u=>!u.lord&&u.hp<u.max*.45);
 const rescue=b=>{b.resc=live(b.me).filter(u=>!u.lord&&u.hp<u.max*.45).map(u=>u.id);return addLord(b)};
@@ -295,8 +295,8 @@ function settle(b){const r={win:b.end>0,dead:[],back:0,hero:null,hurt:[],saved:0
  const heal=b.me.filter(u=>u.sp==='heal'&&u.hp>0).length;let surv=(win?.4:b.def?.3:.1)+Math.min(.3,heal*.08);if(ms('plan',3))surv+=.12;if(L&&sk('reign',4))surv=1-(1-surv)/2;
  const mine=b.me.filter(u=>!u.lord),n0=mine.length;
  for(const u of mine){const m=man(u.id);if(!m)continue;m.war++;
-  if(u.hp<=0){if(m.t>1){m.hurt=4;r.hurt.push(m.n);continue}if(R()<surv){r.back++;continue}{const q=m.sf&&man(m.sf);if(q)q.lp=m.n}r.dead.push(m.n+' ('+title(m)+')');note('fall',m.n);S.grave.unshift({n:m.n,k:title(m),d:S.day});S.men.splice(S.men.indexOf(m),1);continue}
-  if(b.flee&&m.t<2&&R()<.12){r.dead.push(m.n+' ('+title(m)+')');note('fall',m.n);S.grave.unshift({n:m.n,k:title(m),d:S.day});S.men.splice(S.men.indexOf(m),1);continue}
+  if(u.hp<=0){if(m.t>1){m.hurt=4;r.hurt.push(m.n);continue}if(R()<surv){r.back++;continue}{const q=m.sf&&man(m.sf);if(q)q.lp=m.n}r.dead.push(m.n+' ('+title(m)+')');note('fall',m.n);S.grave.unshift({n:m.n,k:title(m),d:S.day,tk:m.tc||S.dia.some(x=>x.k==='talk'&&x.a===m.n)?1:0});S.men.splice(S.men.indexOf(m),1);continue}
+  if(b.flee&&m.t<2&&R()<.12){r.dead.push(m.n+' ('+title(m)+')');note('fall',m.n);S.grave.unshift({n:m.n,k:title(m),d:S.day,tk:m.tc||S.dia.some(x=>x.k==='talk'&&x.a===m.n)?1:0});S.men.splice(S.men.indexOf(m),1);continue}
   if(b.resc&&b.resc.includes(m.id)){loyAdd(m,10);r.saved++;note('save',m.n)}m.xp+=win?10:5;loyAdd(m,(win?2:0)+(L?3:0));if(m.t>1&&m.lv<10)m.lv=Math.min(10,m.lv+(win||R()<.5?1:0))}
  S.grave.length=Math.min(S.grave.length,60);
  if(n0>4&&r.dead.length/n0>.3){loyAll(-5);r.grief=1}
@@ -388,7 +388,9 @@ const mkRaid=f=>S.act>=2?raid2(f):({id:f.id,day:S.day+2,num:Math.max(3,Math.roun
 
 // ---------- 사건 ----------
 const loseW=()=>{const L=S.ws.filter(w=>!w.r),w=pick(L.length?L:S.ws);S.ws.splice(S.ws.indexOf(w),1);sync();log(`일꾼 ${j(w.n,'을/를')} 갱도에서 잃었습니다.`,'r');return w};
-function explore(){const e=need(1);if(e)return e;S.ap--;secXp(2);S.ev.unshift({t:S.act===4&&S.flag.sky&&S.wr&&S.wr.ph>1&&Tales.surf?Tales.surf():pick(['vein','vein','camp','ruin','egg','beast','shop'])});return{}}
+// 최근 두 번 나온 사건은 다시 나오지 않습니다
+function exPick(){const L=S.lx=(S.lx||[]).slice(-2),t=pick(['vein','vein','camp','ruin','egg','beast','shop'].filter(x=>!L.includes(x)));L.push(t);return t}
+function explore(){const e=need(1);if(e)return e;S.ap--;secXp(2);S.ev.unshift({t:S.act===4&&S.flag.sky&&S.wr&&S.wr.ph>1&&Tales.surf?Tales.surf():exPick()});return{}}
 const event=()=>S.ev[0]?Tales.EV[S.ev[0].t](S.ev[0].a):null;
 function choose(i){const e=S.ev.shift(),o=Tales.EV[e.t](e.a).o[i],m=o[2]();if(e.t!=='bond')log(m);check();return m}
 const loyal=()=>free().filter(f=>f.id!=='har'&&(fearOf(f)>=75||f.rel>=45));
@@ -578,7 +580,7 @@ function afterRetake(b){const r=settle(b);if(r.win){S.wr.ph=2;log('잿빛 회랑
 const party=()=>S.dp.men.map(man).filter(Boolean),upP=()=>S.dp.men.filter(id=>!S.dp.down.includes(id));
 const sendoff=()=>{const vs=S.f1.filter(f=>f.st==='vassal').map(f=>f.id),come=!vs.length?[]:[...vs,...S.hs.filter(h=>h.ally).map(h=>h.id)],lost=S.f1.filter(f=>f.st==='gone'||f.st==='absorb'||f.st==='rebel').map(f=>f.id),ab=S.f1.filter(f=>f.st==='absorb').length;return{come,lost,ab,kind:!vs.length?'none':vs.length>=8||!lost.length?'many':'some'}};
 function dive(ids){if(!S.wr||!S.wr.end)return E('아직 내려갈 수 없습니다.');if(ids.length!==6&&ids.length<Math.min(6,fit().length))return E('여섯 명을 골라 주세요.');const so=sendoff();S.act=5;S.raid=null;S.ev=[];S.d5=S.day;S.dp={door:1,men:ids.slice(0,6),down:[],paid:[],gift:so.come.length,ab:so.ab,kind:so.kind,named:[],step:0,phase:0};S.lord.fat=0;S.lord.out=0;log('심연의 바닥으로 내려갑니다.','g');return{ok:1}}
-const PRICE={pow:{n:'권능 하나',d:'가장 높은 갈래의 마지막 권능을 내려놓습니다',ok:()=>Object.values(S.lord.sk).some(x=>x>0),f:()=>{const k=Object.keys(S.lord.sk).sort((a,b)=>S.lord.sk[b]-S.lord.sk[a])[0],s=SK[k].s[--S.lord.sk[k]];return`권능 “${s[0]}”이 손에서 빠져나갔습니다.`}},
+const PRICE={pow:{n:'권능 하나',d:'가장 높은 갈래의 마지막 권능을 내려놓습니다',ok:()=>Object.values(S.lord.sk).some(x=>x>0),f:()=>{const k=Object.keys(S.lord.sk).sort((a,b)=>S.lord.sk[b]-S.lord.sk[a])[0],s=SK[k].s[--S.lord.sk[k]];return`권능 “${s[0]}”${j(s[0],'이/가').slice(s[0].length)} 손에서 빠져나갔습니다.`}},
  man:{n:'병사 한 명의 길',d:'한 명이 여기서 돌아갑니다. 원정대가 줄어듭니다',ok:()=>party().length>2,f:()=>{const m=party().sort((a,b)=>manV(a)-manV(b))[0];S.dp.men=S.dp.men.filter(i=>i!==m.id);S.dp.down=S.dp.down.filter(i=>i!==m.id);S.dp.back=[...(S.dp.back||[]),m.n];return`${j(m.n,'이/가')} 문 앞에 남았습니다. “돌아오실 때까지, 여기 있겠습니다.”`}},
  mem:{n:'기억 하나',d:'미르네와의 기억 하나가 흐려집니다',ok:()=>[1,2,3,4,5].some(i=>i<=S.bond.st&&!S.mem.includes(i)),f:()=>{const c=[1,2,3,4,5].filter(i=>i<=S.bond.st&&!S.mem.includes(i)),i=pick(c);S.mem.push(i);S.memN=(S.memN||0)+1;return`기억 하나가 문 안으로 빨려 들어갔습니다. 무엇이었는지, 카엔은 이미 모릅니다.`}}};
 function payDoor(k){const P=PRICE[k];if(!P.ok())return E('내어 줄 수 없습니다.');const m=P.f();S.dp.paid.push(k);log(`문의 값: ${P.n}`);return{ok:m}}
