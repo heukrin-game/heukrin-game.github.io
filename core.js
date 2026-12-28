@@ -601,7 +601,7 @@ const ballIn=()=>{S.ct.bq={n:ballN(),s:0,p:null,first:null}},ballSkip=()=>{S.ct.
 const ballMet=id=>id==='mir'||id==='ade'?(S.ct.ad||0)>0||id==='mir':!!((S.ct.sp||{})[id]||S.fr.includes(id)||(S.ct.bu[id]||[]).length||S.ct.hint[id]);
 const ballList=()=>{const q=S.ct.bq,L=[...S.foe.map(f=>f.id),'ade'];if(q.n===2&&q.s===1)L.push('mir');return L.filter(id=>id!==q.first)};
 const ballSet=()=>{const q=S.ct.bq;return q.p==='ade'?BL().A[Math.min(2,S.ct.ad||0)]:q.p==='mir'?BL().M:BL().D[q.p]};
-function ballStart(id){const q=S.ct.bq;if(!q||q.p||!ballList().includes(id))return E('춤을 청할 수 없습니다.');q.p=id;q.m=0;q.pt=0;q.ok=0;if(id==='ade'||id==='mir')q.L=[0,1,2,3];else{const u=S.ct.bu[id]??=[],A=[0,1,2,3];if(!u.length)q.L=[0,...[1,2,3].sort(()=>R()-.5).slice(0,2),4];else q.L=[...[1,2,3].filter(i=>!u.includes(i)),...[1,2,3].filter(i=>u.includes(i)),0].slice(0,3).concat(4);S.ct.bu[id]=[...new Set([...u,...q.L])]}return{}}
+function ballStart(id){const q=S.ct.bq;if(!q||q.p||!ballList().includes(id))return E('지금은 함께할 수 없습니다.');q.p=id;q.m=0;q.pt=0;q.ok=0;if(id==='ade'||id==='mir')q.L=[0,1,2,3];else{const u=S.ct.bu[id]??=[],A=[0,1,2,3];if(!u.length)q.L=[0,...[1,2,3].sort(()=>R()-.5).slice(0,2),4];else q.L=[...[1,2,3].filter(i=>!u.includes(i)),...[1,2,3].filter(i=>u.includes(i)),0].slice(0,3).concat(4);S.ct.bu[id]=[...new Set([...u,...q.L])]}return{}}
 const ballNow=()=>{const q=S.ct.bq,m=ballSet()[q.L[q.m]];return{x:typeof m[0]==='function'?m[0](S.ct.care||0):m[0],o:m[1],best:m[2],sec:m[3],r:m[4]}};
 function ballMove(k){const q=S.ct.bq,m=ballNow(),g=k===m.best?3:k===m.sec?2:0;q.pt+=g;if(g)q.ok++;q.m++;return{x:m.r[k],g}}
 // 한 곡이 끝나면: 다음 회의의 지지, 비밀, 마지막 한마디
