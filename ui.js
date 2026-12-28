@@ -56,11 +56,12 @@ function tutEnter(){const S=C.S,q=TU[S.tu.i];if(q.foe){open=q.foe;V.press=null}S
  if(q.rd&&!S.tu.rd){S.tu.rd=1;S.raid={id:'hum',day:S.day,num:4}}}
 // 화면을 그리기 전에 끝난 단계를 넘깁니다
 function tutStep(){const S=C.S;if(!S.tu)return;if(!S.tu.v){S.tu.v=2;if(S.day>1){S.tu.i=Math.max(0,TU.findIndex(q=>q.d===Math.min(4,S.day)));delete S.tu.b}}if(S.tu.b===undefined)tutEnter();
+ if(S.day>3&&S.raid)S.raid=null; // 침입은 사흘째의 한 번뿐입니다
  // 배우는 동안에는 다른 던전의 사건이 끼어들지 않습니다. 탐사와 미르네의 이야기만 지나갑니다
  {const L=[...S.ev,...(S.tu.ev||[])];if(L.some(e=>!TOK.includes(e.t))){S.tu.hd=[...(S.tu.hd||[]),...L.filter(e=>!TOK.includes(e.t)&&e.t!=='demand')];S.ev=S.ev.filter(e=>TOK.includes(e.t));S.tu.ev=(S.tu.ev||[]).filter(e=>TOK.includes(e.t))}}
  if(S.tu.i>XP){if(S.tu.ev&&S.tu.ev.length&&!S.ev.length&&S.day!==S.tu.ed){S.tu.ed=S.day;S.ev.push(S.tu.ev.shift())}}else if(S.ev.length&&!S.tu.ex){S.tu.ev=[...(S.tu.ev||[]),...S.ev];S.ev=[]}else if(S.tu.ex&&S.ev.some(e=>e.t!=='vein')){S.tu.ev=[...(S.tu.ev||[]),...S.ev.filter(e=>e.t!=='vein')];S.ev=S.ev.filter(e=>e.t==='vein')}
  while(S.tu&&TU[S.tu.i].ok(S,S.tu.b)){if(S.tu.i===0){const w=S.ws[S.ws.length-1];if(w){C.moveW(w.id,'');S.auto.job=1}}S.tu.i++;if(S.tu.i>=TU.length){S.ev.push(...(S.tu.ev||[]),...(S.tu.hd||[]));S.tu=0;tuS=-1;tuEnd=1;open=null;markPlayed();return}tutEnter()}
- if(tuS!==S.tu.i&&!evRes)tab=TU[S.tu.i].tab}
+ if(!evRes&&(tuS!==S.tu.i||tab==='foes'&&S.tu.i<TI('spy')))tab=TU[S.tu.i].tab}
 function tutPaint(){const S=C.S,e=$('tut'),i=S.tu?S.tu.i:99,q=S.tu&&TU[i],hide=(s,v)=>document.querySelectorAll(s).forEach(x=>x.hidden=v),P=$('panel');e.hidden=!q;hide('#adv',i<TI('trap'));hide('#tabs [data-a="tab:army"]',i<TI('army'));hide('#tabs [data-a="tab:foes"]',i<TI('spy'));hide('#day [data-a="explore"]',i<XP);
  if(!q){e.innerHTML='';return}if(i<TI('talk')||i===TI('talk')+1)$('mir').hidden=true;if(!q.end)hide('#day [data-a="end"]',true);
  e.innerHTML=`<img alt="" src="${por('m','a')}"><span class="x"><b class="y">${q.t}</b><br><small style="color:var(--ink)">“${q.x}”</small></span>${q.btn?B(q.btn[0],q.btn[1],'go tg tb'):''}${B('tutx','건너뛰기','tq')}`;
@@ -280,9 +281,9 @@ function sub(){const S=C.S,e=$('sub');let h='';if(split()&&tab==='foes'&&S.act<4
  e.hidden=!h;e.innerHTML=h}
 function regCard(k){const S=C.S,r=C.REG[k],o=S.reg[k],T=C.RT[r.t],D=o&&o!=='me'&&C.FD[o],f=D&&C.foe(o),mine=o==='me'||(f&&f.st==='vassal'),ok=C.near(k)&&!mine;let h=`<div class="row"><h3 class="x">${r.n} <small>${T.n}</small></h3><small>${o==='me'?'우리 구역':D?`${D.n}${f.st==='vassal'?' (봉신)':''}`:'주인 없음'}</small></div><small>${T.d}</small>`;
  if(!mine){const kn=!D||C.known(f);h+=`<small>지키는 병력: ${kn?`${D?C.UNIT[D.u].n:'떠도는 망령'} ${C.garr(k)}명쯤`:'모름. 첩보로 알 수 있습니다'}</small><div class="btns">${B('rgn:'+k,ok?`점령전 <small>행동력 1</small>`:'맞닿은 우리 땅이 없음','bad',!ok||S.ap<1||(D&&locked(o)))}${D&&f.st==='free'?B('open2:'+o,`${D.l}에게 말을 건다`):''}</div>`}return h}
-function report(){const S=C.S,a=C.advise();let h=plan1Box()+`<div class="row"><h3 class="x">${Fn.nm()}의 보고</h3></div>`;
+function report(){const S=C.S,a=S.tu&&!(TU[S.tu.i]||{}).end?[]:C.advise();let h=plan1Box()+`<div class="row"><h3 class="x">${Fn.nm()}의 보고</h3></div>`;
  if(S.raid){const p=C.plans(),n=S.raid.day-S.day,lv=S.sec.lv;h+=`<button data-a="plan" class="bad"><b>${n?n+'일 뒤':'오늘'} 밤, ${C.raidName(S.raid)}${S.raid.rev?'의 반란':` 침입${S.raid.reg?`, ${C.raidWhere(S.raid)}`:''}`}</b><br><small>${lv<3?feel(p.base.p):`병력만 ${p.base.p}%${p.lord?`, 주인님 참전 ${p.lord.p}%`:''}`}. 눌러서 방어 계획 보기</small></button>`}
- h+=a.map(x=>B('tab:'+x.tab+(x.at?':'+x.at:''),`<b>${x.t}</b><br><small>${x.w}</small>`)).join('')||(S.raid?'':'<small>“오늘은 급한 일이 없어요, 주인님. 하루를 보내셔도 좋습니다.”</small>');$('adv').innerHTML=h}
+ h+=a.map(x=>B('tab:'+x.tab+(x.at?':'+x.at:''),`<b>${x.t}</b><br><small>${x.w}</small>`)).join('')||(S.raid?'':S.tu&&!(TU[S.tu.i]||{}).end?'<small>“위에 적어 둔 것부터 하나씩 하시면 됩니다, 주인님.”</small>':'<small>“오늘은 급한 일이 없어요, 주인님. 하루를 보내셔도 좋습니다.”</small>');$('adv').innerHTML=h}
 const feel=p=>p>=80?'“충분히 막을 수 있어요”':p>=55?'“할 만해 보여요”':p>=35?'“아슬아슬해요”':p>=12?'“버겁겠어요”':'“지금 이대로는 안 돼요”';
 // ---------- 탭 안의 칸 ----------
 // 컴퓨터는 칸 버튼이 탭 아래에, 휴대폰은 엄지가 닿는 맨 아래에 있습니다
