@@ -106,7 +106,7 @@ const FOES={
  tri:{n:'외눈 도깨비',draw:4,hp:60,elite:1,fold:.25,up:.6,bluff:.15,loot:['blank','moon','blood','heavy'],d:'세장땡을 씁니다. 매의 7로 잡을 수 있습니다',deck:()=>patch(JUNK,[sp('blank'),sp('heavy'),C(9,'띠','f'),C(9,'열끗','f'),C(10,'열끗','m'),C(10,'띠','f'),C(9,'띠','w')]),say:'셋이 모이면 무서울 게 없지.'},
  boss:{n:'도깨비 대왕',draw:4,hp:100,fold:.25,up:.58,bluff:.2,d:'모든 족보를 노립니다',deck:()=>patch(JUNK,[sp('moon'),sp('blank'),sp('blood'),C(8,'광','f',1),C(3,'광','w'),C(10,'열끗','w',1),C(9,'열끗','m'),C(8,'열끗','f'),C(10,'띠','f')]),say:'여기까지 온 인간은 오랜만이구나.'}};
 const NODE={fight:'도깨비',elite:'힘센 도깨비',shop:'야시장',dye:'물들이는 집',inn:'주막',boss:'도깨비 대왕'};
-const MAX=100,HEAL=25,COST={pack:20,spack:40,heal:20};
+const MAX=100,HEAL=25,PURSE=30,RAISE=2,COST={pack:20,spack:40,heal:20};
 function newMap(){
  const el=mix(['hawk','bird']),odd=mix([['fight','elite'],['elite','shop']]),even=mix([['shop','dye'],['fight','inn'],['fight','dye']]);
  const M=[['fight'],even[0],odd[0],even[1],odd[1],even[2],['fight','elite'],['shop','inn'],['boss']];
@@ -121,16 +121,18 @@ const draw3=(flt,e,gw,x)=>{const pool=deckAll.filter(flt||(()=>1)),out=[];while(
 const newRun=()=>({v:4,ph:'map',at:-1,path:[],map:newMap(),rule:pick(Object.keys(RULES)),cards:base(),me:MAX,gold:20,q:[],swaps:0,dyed:0,round:0,best:null,st:{w:0,l:0,d:0,b:0},say:''});
 const F=S=>FOES[S.f],R=S=>S.f==='boss'?S.rule:'';
 const bets=S=>betsOf(S.at).map(b=>b+10*Math.floor((S.hands-1)/4));
+// 밑천부터 깎고, 남은 만큼 체력을 깎는다. 밑천으로 막은 양을 돌려준다
+const hurt=(S,d)=>{const c=Math.min(S.purse||0,d);S.purse-=c;S.me=Math.max(0,S.me-(d-c));return c};
 const G={
  go(S,i){const n=S.map[++S.at][i];S.path.push(i);
-  if(n.f){S.f=n.f;S.foe=F(S).hp;S.deck=mix(S.cards);S.used=[];S.fd=mix(F(S).deck());S.fu=[];S.carry=0;S.fixed=false;S.dbl=0;S.smoke=false;S.tempered=false;S.hands=0;S.say=F(S).say;G.deal(S)}
+  if(n.f){S.f=n.f;S.foe=F(S).hp;S.deck=mix(S.cards);S.used=[];S.fd=mix(F(S).deck());S.fu=[];S.carry=0;S.fixed=false;S.dbl=0;S.smoke=false;S.tempered=false;S.purse=PURSE;S.hands=0;S.say=F(S).say;G.deal(S)}
   else if(n.t==='shop'){S.packs=mix(Object.keys(PACKS)).slice(0,3);S.sp=2;S.ph='shop'}
   else if(n.t==='dye'){S.dyes=3;S.ph='dye'}else S.ph='inn'},
  deal(S){
   if(S.deck.length<7){S.deck=mix([...S.deck,...S.used]);S.used=[]}
   if(S.fd.length<7){S.fd=mix([...S.fd,...S.fu]);S.fu=[]}
   const h=S.fd.splice(0,F(S).draw),b=bestPair(h,S.fd,R(S));S.open=[h[b.j],h[b.i]];S.fd=mix([...S.fd,...h.filter((_,k)=>k!==b.i&&k!==b.j)]);S.hid=S.fd.shift();
-  Object.assign(S,{ph:'lay',hand:S.deck.splice(0,4),mine:[],pot:0,res:null,next:[],canSmoke:S.smoke,smoke:false});S.round++;S.hands++},
+  Object.assign(S,{up:0,ph:'lay',hand:S.deck.splice(0,4),mine:[],pot:0,res:null,next:[],canSmoke:S.smoke,smoke:false});S.round++;S.hands++},
  doSmoke(S,i){S.fu.push(S.open[i]);S.open[i]=S.fd.shift();S.canSmoke=false},
  lay(S,i,j,p){const m=[S.hand[i],S.hand[j]];S.deck=mix([...S.deck,...S.hand.filter((_,k)=>k!==i&&k!==j)]);S.hand=[];S.mine=m;S.pot=S.fixed?S.carry:p+S.carry;S.carry=0;S.fixed=false;S.next=S.deck.splice(0,m.some(c=>c.s==='more')?2:1);S.ph='flip'},
  flip(S){if(S.next.length>1){S.ph='two';return}S.mine.push(S.next.pop());G.made(S)},
@@ -142,17 +144,17 @@ const G={
  foePick(S){let b=null;for(const q of opts(G.foe3(S),R(S))){const v=G.odds(S,q);if(!b||v>b.v)b={v,q}}S.fo=b.q},
  foe3:S=>[...S.open,S.hid],
  foeP:S=>G.odds(S,S.fo),
- raise(S){if(G.foeP(S)<F(S).fold){const d=fx(G.foe3(S),R(S)).free?0:S.pot,w=duel(S.mine,G.foe3(S),R(S),S.mo,S.fo).w;S.foe=Math.max(0,S.foe-d);S.st.b++;return G.fin(S,{k:'foefold',d,w})}S.pot*=2;G.show(S)},
+ raise(S){if(G.foeP(S)<F(S).fold){const d=fx(G.foe3(S),R(S)).free?0:S.pot,w=duel(S.mine,G.foe3(S),R(S),S.mo,S.fo).w;S.foe=Math.max(0,S.foe-d);S.st.b++;return G.fin(S,{k:'foefold',d,w})}S.pot*=2;S.up=1;G.show(S)},
  check(S){if(G.foeP(S)>F(S).up||Math.random()<F(S).bluff){S.ph='call';return}G.show(S)},
  call(S){S.pot*=2;G.show(S)},
- die(S){const d=fx(S.mine,R(S)).free?0:Math.ceil(S.pot/2),w=duel(S.mine,G.foe3(S),R(S),S.mo,S.fo).w;S.me=Math.max(0,S.me-d);S.st.d++;G.fin(S,{k:'die',d,w})},
+ die(S){const d=fx(S.mine,R(S)).free?0:Math.ceil(S.pot/2),w=duel(S.mine,G.foe3(S),R(S),S.mo,S.fo).w;const cv=hurt(S,d);S.st.d++;G.fin(S,{k:'die',d,cv,w})},
  show(S){const r=R(S),o=G.foe3(S),a=fx(S.mine,seen(o,r)),b=fx(o,seen(S.mine,r)),D=duel(S.mine,o,r,S.mo,S.fo),w=D.w,h=S.mo;
   if(!S.best||h.v>S.best.v)S.best={v:h.v,t:full(S.mine,r,h)};if(a.smoke)S.smoke=true;const rust=(seen(S.mine,r)!==r?1:0)+(seen(o,r)!==r?2:0);
   const spa=()=>{if(b.spa&&S.foe>0)S.foe=Math.min(F(S).hp,S.foe+b.spa);if(!a.spa||S.me<=0)return 0;const h=Math.min(a.spa,MAX-S.me);S.me+=h;return h};
   if(!w){const big=D.how==='re'||h.v>300,can=big&&S.dbl<2;S.carry=S.pot*(can?2:1);S.fixed=big;S.dbl=can?S.dbl+1:S.dbl;return G.fin(S,{k:'draw',w,how:D.how,big,can,smoke:a.smoke,rust,h:spa()})}
-  const W=w>0?a:b,L=w>0?b:a,m=W.win*L.lose*(W.pierce?1:L.def),d=m?Math.round(S.pot*m)+W.plus:0;
-  if(w>0){S.foe=Math.max(0,S.foe-d);const g=Math.round(S.pot/2)+a.gold*S.pot;S.gold+=g;let hl=Math.min(a.heal,MAX-S.me);S.me+=hl;hl+=spa();S.st.w++;const tp=a.temper&&!S.tempered&&S.mine.some(c=>c.e&&!c.x);G.fin(S,{k:'win',d,w,g,h:hl,rust,pierce:a.pierce&&b.def<1,temper:tp,mul:m,plus:d?W.plus:0,smoke:a.smoke,c:D.how==='catch'})}
-  else{S.me=Math.max(0,S.me-d);S.foe=Math.min(F(S).hp,S.foe+b.heal);S.st.l++;const g=a.pan?S.pot:0;S.gold+=g;const h=spa();G.fin(S,{k:'lose',d,w,g,h,rust,pierce:b.pierce&&a.def<1,mul:m,plus:d?W.plus:0,smoke:a.smoke,c:D.how==='catch'})}},
+  const W=w>0?a:b,L=w>0?b:a,m=W.win*L.lose*(W.pierce?1:L.def),up=w>0&&S.up?RAISE:1,d=m?Math.round(S.pot*m*up)+W.plus:0;
+  if(w>0){S.foe=Math.max(0,S.foe-d);const g=Math.round(S.pot/2)+a.gold*S.pot;S.gold+=g;let hl=Math.min(a.heal,MAX-S.me);S.me+=hl;hl+=spa();S.st.w++;const tp=a.temper&&!S.tempered&&S.mine.some(c=>c.e&&!c.x);G.fin(S,{k:'win',up,d,w,g,h:hl,rust,pierce:a.pierce&&b.def<1,temper:tp,mul:m,plus:d?W.plus:0,smoke:a.smoke,c:D.how==='catch'})}
+  else{const cv=hurt(S,d);S.foe=Math.min(F(S).hp,S.foe+b.heal);S.st.l++;const g=a.pan?S.pot:0;S.gold+=g;const h=spa();G.fin(S,{k:'lose',d,cv,w,g,h,rust,pierce:b.pierce&&a.def<1,mul:m,plus:d?W.plus:0,smoke:a.smoke,c:D.how==='catch'})}},
  fin(S,res){S.res=res;S.ph='res';if(res.k!=='draw')S.dbl=0;S.used.push(...S.mine);S.fu.push(...G.foe3(S))},
  temper(S,i){const c=S.mine[i],k=key1(c),n={...c,x:1};for(const L of [S.cards,S.used,S.mine]){const j=L.findIndex(z=>key1(z)===k);if(j>=0)L[j]=n}S.res.temper=false;S.res.made=n;S.tempered=true},
  cont(S){
