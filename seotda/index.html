@@ -66,8 +66,9 @@ ul{margin:4px 0 12px;padding-left:1.2em}
 <details><summary>성질과 무승부</summary><ul><li>불불불 <b>대화염</b>: 이기면 피해 2배</li><li>불불물 <b>증기</b>: 피해 1.5배, 다음 판에 도깨비가 깐 패 1장 버리게 함</li><li>불불쇠 <b>쇳물</b>: 피해 1.5배, 상대의 방어 무시</li><li>물물물 <b>해일</b>: 져도 피해 없음</li><li>불물물 <b>온천</b>: 져도 피해 절반, 이기든 지든 체력 +10</li><li>물물쇠 <b>녹</b>: 져도 피해 절반, 상대의 성질을 지움</li><li>쇠쇠쇠 <b>금맥</b>: 이기면 판돈 두 배만큼 골드 추가</li><li>불쇠쇠 <b>벼린 칼</b>: 이기면 판돈만큼 골드 추가, 피해 +10</li><li>물쇠쇠 <b>사금</b>: 이기든 지든 판돈만큼 골드</li><li>불물쇠 <b>담금질</b>: 이기면 세 장 중 하나를 두 장 몫을 하는 패로 단련. 상대마다 한 번</li></ul><p>성질 없는 패가 한 장 섞이면 두 장으로 셉니다.</p><ul><li>불불 <b>화염</b>: 이기면 피해 1.5배</li><li>물물 <b>물결</b>: 져도 피해 절반</li><li>쇠쇠 <b>황금</b>: 이기면 판돈만큼 골드 추가</li><li>불물 <b>연기</b>: 다음 판에 도깨비가 깐 패 1장 버리게 함</li><li>물쇠 <b>부식</b>: 상대의 성질을 지움</li><li>불쇠 <b>달군 쇠</b>: 이기면 피해 +10</li></ul><p>화염, 물결, 황금이라고 적힌 패는 한 장이 두 장 몫을 합니다. 모든 효과는 패를 까야 나옵니다.</p><p>족보가 같으면 같은 성질을 더 많이 맞춘 쪽이 이깁니다. 그래도 같으면 알리 이상은 묻고 더블, 끗은 판돈만 넘깁니다. 더블은 연속 두 번까지입니다.</p></details>
 <details><summary>내 덱 보기</summary><div class="grid" id="dm"></div></details>
 <details id="fdw"><summary id="dfs"></summary><p class="nt" id="dfn"></p><div class="grid" id="df"></div></details>
+<p id="ver" style="font-size:13px;color:#b9bf9a;padding-top:10px"></p>
 </div></footer>
-<script src="engine.js?v=1798567752"></script>
+<script src="engine.js?v=1798569707"></script>
 <script>
 {
 const $=i=>document.getElementById(i),wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -82,6 +83,7 @@ const sorted=a=>[...a].sort((x,y)=>x.n-y.n);
 const cnt=n=>S.cards.filter(c=>c.n===n).length;
 const PLAY=['lay','flip','two','pick','act','call','res'];
 const say=t=>S.say=t;
+$('ver').textContent='도깨비 세장섯다 데모 '+VERSION;
 const KEY='seotda-save',hot=window.claude?.hot;
 const save=()=>{if(!hot)try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch{return null}};
