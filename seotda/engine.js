@@ -35,35 +35,35 @@ const NM={'1,2':['알리',306],'1,4':['독사',305],'1,9':['구삥',304],'1,10':
 const mon=n=>n===10?'장':n;
 const G3={'3,8,8':706,'3,3,8':705,'1,8,8':704,'1,1,8':703,'1,3,3':702,'1,1,3':701,'8,8,8':693,'3,3,3':692,'1,1,1':691};
 const DAN={'1,2,3':'홍단','4,5,7':'초단','6,9,10':'청단'};
-function plain(cs,r){ // 달과 종류가 정해진 세 장
- let b=null;const add=(t,v)=>{if(!b||v>b.v)b={t,v}};
- const s=[...cs].sort((x,y)=>x.n-y.n),ns=s.map(c=>c.n).join(),all=k=>s.every(c=>c.k===k),ok=!(r==='three');
- if(ok){
-  if(r!=='gwang'&&all('광')){if(ns==='1,3,8')add('138광땡',1000);else if(G3[ns])add(ns.replaceAll(',','')+'광땡',G3[ns])}
-  if(all('열끗')&&ns==='2,4,8')add('고도리',900);
-  if(all('띠')&&DAN[ns])add(DAN[ns],800);
-  if(r!=='ddang'&&s[0].n===s[2].n)add(String(mon(s[0].n)).repeat(3)+'땡',600+s[0].n)}
- for(const [x,y] of [[s[0],s[1]],[s[0],s[2]],[s[1],s[2]]]){
-  const k=x.n+','+y.n,g=x.k==='광'&&y.k==='광';
-  if(g&&r!=='gwang'){if(k==='3,8')add('38광땡',530);else if(k==='1,8')add('18광땡',520);else if(k==='1,3')add('13광땡',510);else add(x.n+'쌍광',500+x.n)}
-  if(x.n===y.n){if(r!=='ddang')add(mon(x.n)+'땡',400+x.n)}
-  else if(NM[k])add(...NM[k]);
-  const v=(x.n+y.n)%10;add(v===9?'갑오':v?v+'끗':'망통',r==='low'?9-v:v)}
- return b}
+// 세 장 족보 (없으면 null)
+function three(cs,r){
+ if(r==='three')return null;
+ const s=[...cs].sort((x,y)=>x.n-y.n),ns=s.map(c=>c.n).join(),all=k=>s.every(c=>c.k===k);
+ if(r!=='gwang'&&all('광')){if(ns==='1,3,8')return{t:'138광땡',v:1000};if(G3[ns])return{t:ns.replaceAll(',','')+'광땡',v:G3[ns]}}
+ if(all('열끗')&&ns==='2,4,8')return{t:'고도리',v:900};
+ if(all('띠')&&DAN[ns])return{t:DAN[ns],v:800};
+ if(r!=='ddang'&&s[0].n===s[2].n)return{t:String(mon(s[0].n)).repeat(3)+'땡',v:600+s[0].n};
+ return null}
+// 두 장 족보
+function two(x,y,r){
+ if(x.n>y.n)[x,y]=[y,x];const k=x.n+','+y.n,lo=v=>r==='low'?9-v:v;
+ if(x.k==='광'&&y.k==='광'&&r!=='gwang')return k==='3,8'?{t:'38광땡',v:530}:k==='1,8'?{t:'18광땡',v:520}:k==='1,3'?{t:'13광땡',v:510}:{t:x.n+'쌍광',v:500+x.n};
+ if(x.n===y.n&&r!=='ddang')return{t:mon(x.n)+'땡',v:400+x.n};
+ if(NM[k])return{t:NM[k][0],v:NM[k][1]};
+ if(k==='3,7')return x.s==='hawk'||y.s==='hawk'?{t:'매의 땡잡이',v:lo(0),c:2}:{t:'땡잡이',v:lo(0),c:1};
+ if(k==='4,9')return x.k==='열끗'&&y.k==='열끗'?{t:'멍텅구리구사',v:lo(3),g:409}:{t:'구사',v:lo(3),g:306};
+ const v=(x.n+y.n)%10;return{t:v===9?'갑오':v?v+'끗':'망통',v:lo(v)}}
 const forms=(c,o)=>c.s==='two'?[4,9].map(n=>({...c,n})):c.s==='bird'?[2,4,8].map(n=>({...c,n})):c.s==='moon'?[1,3,8].map(n=>({...c,n})):c.s==='ribbon'?[1,2,3,4,5,6,7,9,10].map(n=>({...c,n})):c.s==='blank'?[...new Set(o.map(x=>x.n).filter(Boolean))].concat(o.some(x=>!x.n)?[8,2]:[]).map(n=>({...c,n})):[c];
 const memo=new Map();
-function hand(cs,r){
- const k=cs.map(key1).sort().join('|')+(r||'');let h=memo.get(k);if(h)return h;
- if(cs.some(c=>!c.n||c.s==='two')){const F=cs.map((c,i)=>forms(c,cs.filter((_,j)=>j!==i)));for(const a of F[0])for(const b of F[1])for(const c of F[2]){const x=plain([a,b,c],r);if(!h||x.v>h.v)h=x}}
- else h=plain(cs,r);
- const has=(n,f=()=>1)=>cs.some(c=>(c.n===n||c.s==='two'&&(n===4||n===9))&&f(c));
- const sp=[],lo=v=>r==='low'?9-v:v;
- if(has(3)&&has(7)){const k=cs.some(c=>c.s==='hawk')?2:1;if(h.v<(k===2?610:409))sp.push({t:k===2?'매의 땡잡이':'땡잡이',v:lo(0),c:k})}
- if(has(4)&&has(9)&&cs.filter(c=>c.n===4||c.n===9).length>1){const g=has(4,c=>c.k==='열끗')&&has(9,c=>c.k==='열끗')?409:306;if(h.v<g)sp.push({t:g===409?'멍텅구리구사':'구사',v:lo(3),g})}
- h={...h,sp};
- if(memo.size>4e5)memo.clear();memo.set(k,h);return h}
-// 한 번에 하나의 족보만 쓴다. 고를 것이 있을 때만 여러 개
-const opts=(cs,r)=>{const h=hand(cs,r);return[{t:h.t,v:h.v},...h.sp]};
+const max=l=>l.reduce((a,b)=>b&&(!a||b.v>a.v)?b:a,null);
+const combos=cs=>cs.map((c,i)=>forms(c,cs.filter((_,j)=>j!==i))).reduce((A,F)=>A.flatMap(a=>F.map(f=>[...a,f])),[[]]);
+// 고를 수 있는 족보: 세 장 족보가 있으면 그것과, 두 장씩 짝지은 셋. 높은 순서
+function opts(cs,r){
+ const k=cs.map(key1).join('|')+(r||'');let o=memo.get(k);if(o)return o;
+ o=[[0,1],[0,2],[1,2]].map(i=>({...max(combos(i.map(j=>cs[j])).map(([a,b])=>two(a,b,r))),i}));
+ const t=max(combos(cs).map(c=>three(c,r)));if(t)o.push({...t,i:[0,1,2]});
+ o.sort((a,b)=>b.v-a.v);if(memo.size>4e5)memo.clear();memo.set(k,o);return o}
+const hand=(cs,r)=>opts(cs,r)[0];
 const catches=(x,y)=>x.c&&(y.v>400&&y.v<=409||x.c===2&&(y.v===410||y.v>600&&y.v<=610));
 const re=(x,y)=>x.g&&y.v<=x.g;
 // 성질
@@ -133,7 +133,7 @@ const G={
  lay(S,i,j,p){const m=[S.hand[i],S.hand[j]];S.deck=mix([...S.deck,...S.hand.filter((_,k)=>k!==i&&k!==j)]);S.hand=[];S.mine=m;S.pot=S.fixed?S.carry:p+S.carry;S.carry=0;S.fixed=false;S.next=S.deck.splice(0,m.some(c=>c.s==='more')?2:1);S.ph='flip'},
  flip(S){if(S.next.length>1){S.ph='two';return}S.mine.push(S.next.pop());G.made(S)},
  keep(S,i){S.used.push(S.next[1-i]);S.mine.push(S.next[i]);S.next=[];G.made(S)},
- made(S){const o=opts(S.mine,R(S));G.foePick(S);S.mo=o[0];S.ph=o.length>1?'pick':'act'},
+ made(S){const o=opts(S.mine,R(S));G.foePick(S);S.mo=o[0];S.ph='pick'},
  choose(S,i){S.mo=opts(S.mine,R(S))[i];S.ph='act'},
  rest1(S){const u=S.mine.slice(0,2).map(key1);return S.cards.filter(c=>{const i=u.indexOf(key1(c));if(i<0)return true;u.splice(i,1);return false})},
  odds(S,q){const l=G.rest1(S);return l.reduce((p,c)=>p+(1-duel([S.mine[0],S.mine[1],c],G.foe3(S),R(S),null,q).w)/2,0)/l.length},
