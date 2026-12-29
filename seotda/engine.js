@@ -1,5 +1,6 @@
 // 도깨비 세장섯다 규칙. 화면과 자동 시험이 함께 쓴다.
 const E={f:'불',w:'물',m:'쇠'},SYN={f:'화염',w:'물결',m:'황금'},BIG={f:'대화염',w:'해일',m:'금맥'};
+const EVO={fw:'증기',fm:'쇳물',wf:'온천',wm:'녹',mf:'벼린 칼',mw:'사금'};
 const KIND=[['광','띠'],['열끗','띠'],['광','띠'],['열끗','띠'],['열끗','띠'],['열끗','띠'],['열끗','띠'],['광','열끗'],['열끗','띠'],['열끗','띠']];
 const mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const pick=a=>a[Math.random()*a.length|0];
@@ -65,21 +66,28 @@ const catches=(x,y)=>x.c&&(y.v>400&&y.v<=409||x.c===2&&(y.v===410||y.v>600&&y.v<
 const re=(x,y)=>x.g&&y.v<=x.g;
 // 성질
 function els(cs,r){const n={f:0,w:0,m:0};if(r!=='dye')for(const c of cs)if(c.e)n[c.e]+=c.x?2:1;
- const o={n,names:[]};for(const k of EK){if(n[k]>=3)o.names.push(BIG[k]);else if(n[k]===2)o.names.push(SYN[k])}
- if(n.f&&n.w&&n.m)o.names.push('담금질');o.max=Math.min(3,Math.max(n.f,n.w,n.m));return o}
-function fx(cs,r){const f={win:1,lose:1,plus:0,heal:0,gold:0};
- for(const n of els(cs,r).names){if(n==='화염')f.win*=1.5;if(n==='대화염')f.win*=2;if(n==='물결')f.lose*=.5;if(n==='해일')f.lose=0;if(n==='황금')f.gold=1;if(n==='금맥')f.gold=2;if(n==='담금질')f.smoke=1}
- for(const {s} of cs){if(s==='blood'){f.win*=2;f.lose*=2}if(s==='shield')f.lose*=.5;if(s==='leech')f.heal+=10;if(s==='free')f.free=1;if(s==='heavy')f.plus+=15}
+ const o={n,names:[]};const all3=n.f&&n.w&&n.m;
+ for(const k of EK){if(n[k]>=3)o.names.push(BIG[k]);else if(n[k]===2){const z=EK.filter(j=>j!==k&&n[j]);o.names.push(z.length===1?EVO[k+z[0]]:SYN[k])}}
+ if(all3)o.names.push('담금질');o.max=Math.min(3,Math.max(n.f,n.w,n.m));return o}
+// 세 장의 효과: win 이길 때 배수, lose 질 때 배수, def 방어
+function fx(cs,r){const f={win:1,lose:1,def:1,plus:0,heal:0,gold:0},N=els(cs,r).names,has=(...a)=>a.some(x=>N.includes(x));
+ if(has('대화염'))f.win*=2;if(has('화염','증기','쇳물'))f.win*=1.5;
+ if(has('해일'))f.def=0;else if(has('물결','온천','녹'))f.def*=.5;
+ if(has('금맥'))f.gold+=2;if(has('황금','벼린 칼','사금'))f.gold+=1;
+ if(has('증기'))f.smoke=1;if(has('쇳물'))f.pierce=1;if(has('온천'))f.spa=10;if(has('벼린 칼'))f.plus+=10;if(has('사금'))f.pan=1;if(has('담금질'))f.temper=1;
+ for(const {s} of cs){if(s==='blood'){f.win*=2;f.lose*=2}if(s==='shield')f.def*=.5;if(s==='leech')f.heal+=10;if(s==='free')f.free=1;if(s==='heavy')f.plus+=15}
  return f}
+// 상대가 녹을 띄우면 내 성질은 사라진다
+const seen=(foe,r)=>els(foe,r).names.includes('녹')?'dye':r;
 const full=(cs,r)=>[...els(cs,r).names,label(hand(cs,r))].join(' ');
 // 승부: w 1/0/-1, how: catch, re, tie
-function duel(a,b,r){const x=hand(a,r),y=hand(b,r);let w=Math.sign(x.v-y.v)||Math.sign(els(a,r).max-els(b,r).max);
+function duel(a,b,r){const x=hand(a,r),y=hand(b,r);let w=Math.sign(x.v-y.v)||Math.sign(els(a,seen(b,r)).max-els(b,seen(a,r)).max);
  if(w<0){if(catches(x,y))return{w:1,how:'catch'};if(re(x,y))return{w:0,how:'re'}}
  if(w>0){if(catches(y,x))return{w:-1,how:'catch'};if(re(y,x))return{w:0,how:'re'}}
  return{w,how:w?'':'tie',v:x.v}}
 const str=v=>v<10?v*.045:v<400?.46+(v-301)*.012:v<=410?.58+(v-400)*.02:v<500?.8:v<=508?.82:v<=530?.86:v<=610?.9:v<800?.93:v<900?.95:.97;
 // 네 장 중 두 장 고르기 (도깨비용)
-function bestPair(h,deck,r){let B=null;for(let i=0;i<h.length;i++)for(let j=0;j<i;j++){const rest=[...deck,...h.filter((_,k)=>k!==i&&k!==j)];let v=0;for(const z of rest){const t=[h[i],h[j],z],f=fx(t,r);v+=str(hand(t,r).v)*(f.win>1?1.15:1)+(f.lose<1?.05:0)}v/=rest.length;if(!B||v>B.v)B={v,i,j}}return B}
+function bestPair(h,deck,r){let B=null;for(let i=0;i<h.length;i++)for(let j=0;j<i;j++){const rest=[...deck,...h.filter((_,k)=>k!==i&&k!==j)];let v=0;for(const z of rest){const t=[h[i],h[j],z],f=fx(t,r);v+=str(hand(t,r).v)*(f.win>1?1.15:1)+(f.def<1?.05:0)}v/=rest.length;if(!B||v>B.v)B={v,i,j}}return B}
 
 // ---- 도깨비 ----
 const C=(n,k,e='',x)=>x?{n,k,e,x:1}:{n,k,e};
@@ -111,7 +119,7 @@ const F=S=>FOES[S.f],R=S=>S.f==='boss'?S.rule:'';
 const bets=S=>betsOf(S.at).map(b=>b+10*Math.floor((S.hands-1)/4));
 const G={
  go(S,i){const n=S.map[++S.at][i];S.path.push(i);
-  if(n.f){S.f=n.f;S.foe=F(S).hp;S.deck=mix(S.cards);S.used=[];S.fd=mix(F(S).deck());S.fu=[];S.carry=0;S.fixed=false;S.dbl=0;S.smoke=false;S.hands=0;S.say=F(S).say;G.deal(S)}
+  if(n.f){S.f=n.f;S.foe=F(S).hp;S.deck=mix(S.cards);S.used=[];S.fd=mix(F(S).deck());S.fu=[];S.carry=0;S.fixed=false;S.dbl=0;S.smoke=false;S.tempered=false;S.hands=0;S.say=F(S).say;G.deal(S)}
   else if(n.t==='shop'){S.packs=mix(Object.keys(PACKS)).slice(0,3);S.sp=2;S.ph='shop'}
   else if(n.t==='dye'){S.dyes=3;S.ph='dye'}else S.ph='inn'},
  deal(S){
@@ -129,13 +137,15 @@ const G={
  check(S){if(G.foeP(S)>F(S).up||Math.random()<F(S).bluff){S.ph='call';return}G.show(S)},
  call(S){S.pot*=2;G.show(S)},
  die(S){const d=fx(S.mine,R(S)).free?0:Math.ceil(S.pot/2),w=duel(S.mine,G.foe3(S),R(S)).w;S.me=Math.max(0,S.me-d);S.st.d++;G.fin(S,{k:'die',d,w})},
- show(S){const r=R(S),o=G.foe3(S),a=fx(S.mine,r),b=fx(o,r),D=duel(S.mine,o,r),w=D.w,h=hand(S.mine,r);
-  if(!S.best||h.v>S.best.v)S.best={v:h.v,t:full(S.mine,r)};if(a.smoke)S.smoke=true;
-  if(!w){const big=D.how==='re'||h.v>300,can=big&&S.dbl<2;S.carry=S.pot*(can?2:1);S.fixed=big;S.dbl=can?S.dbl+1:S.dbl;return G.fin(S,{k:'draw',w,how:D.how,big,can,smoke:a.smoke})}
-  const W=w>0?a:b,L=w>0?b:a,m=W.win*L.lose,d=m?Math.round(S.pot*m)+W.plus:0;
-  if(w>0){S.foe=Math.max(0,S.foe-d);const g=Math.round(S.pot/2)+a.gold*S.pot;S.gold+=g;const hl=Math.min(a.heal,MAX-S.me);S.me+=hl;S.st.w++;G.fin(S,{k:'win',d,w,g,h:hl,mul:m,plus:d?W.plus:0,smoke:a.smoke,c:D.how==='catch'})}
-  else{S.me=Math.max(0,S.me-d);S.foe=Math.min(F(S).hp,S.foe+b.heal);S.st.l++;G.fin(S,{k:'lose',d,w,mul:m,plus:d?W.plus:0,smoke:a.smoke,c:D.how==='catch'})}},
+ show(S){const r=R(S),o=G.foe3(S),a=fx(S.mine,seen(o,r)),b=fx(o,seen(S.mine,r)),D=duel(S.mine,o,r),w=D.w,h=hand(S.mine,r);
+  if(!S.best||h.v>S.best.v)S.best={v:h.v,t:full(S.mine,r)};if(a.smoke)S.smoke=true;const rust=(seen(S.mine,r)!==r?1:0)+(seen(o,r)!==r?2:0);
+  const spa=()=>{if(b.spa&&S.foe>0)S.foe=Math.min(F(S).hp,S.foe+b.spa);if(!a.spa||S.me<=0)return 0;const h=Math.min(a.spa,MAX-S.me);S.me+=h;return h};
+  if(!w){const big=D.how==='re'||h.v>300,can=big&&S.dbl<2;S.carry=S.pot*(can?2:1);S.fixed=big;S.dbl=can?S.dbl+1:S.dbl;return G.fin(S,{k:'draw',w,how:D.how,big,can,smoke:a.smoke,rust,h:spa()})}
+  const W=w>0?a:b,L=w>0?b:a,m=W.win*L.lose*(W.pierce?1:L.def),d=m?Math.round(S.pot*m)+W.plus:0;
+  if(w>0){S.foe=Math.max(0,S.foe-d);const g=Math.round(S.pot/2)+a.gold*S.pot;S.gold+=g;let hl=Math.min(a.heal,MAX-S.me);S.me+=hl;hl+=spa();S.st.w++;const tp=a.temper&&!S.tempered&&S.mine.some(c=>c.e&&!c.x);G.fin(S,{k:'win',d,w,g,h:hl,rust,pierce:a.pierce&&b.def<1,temper:tp,mul:m,plus:d?W.plus:0,smoke:a.smoke,c:D.how==='catch'})}
+  else{S.me=Math.max(0,S.me-d);S.foe=Math.min(F(S).hp,S.foe+b.heal);S.st.l++;const g=a.pan?S.pot:0;S.gold+=g;const h=spa();G.fin(S,{k:'lose',d,w,g,h,rust,pierce:b.pierce&&a.def<1,mul:m,plus:d?W.plus:0,smoke:a.smoke,c:D.how==='catch'})}},
  fin(S,res){S.res=res;S.ph='res';if(res.k!=='draw')S.dbl=0;S.used.push(...S.mine);S.fu.push(...G.foe3(S))},
+ temper(S,i){const c=S.mine[i],k=key1(c),n={...c,x:1};for(const L of [S.cards,S.used,S.mine]){const j=L.findIndex(z=>key1(z)===k);if(j>=0)L[j]=n}S.res.temper=false;S.res.made=n;S.tempered=true},
  cont(S){
   if(S.me<=0||S.foe<=0&&S.f==='boss'){S.ph='end';return}
   if(S.foe<=0){const e=F(S).elite;S.prize=e?50:30;S.gold+=S.prize;S.beat=F(S).n;S.me=Math.min(MAX,S.me+HEAL);S.q=e?['loot','norm']:['norm'];return G.queue(S)}
@@ -153,4 +163,4 @@ const G={
  trade(S){S.offer=draw3(0,0,.5);S.from='inn';S.q=[];S.ph='offer'},
  leave(S){S.ph='map'}
 };
-if(typeof module!=='undefined')module.exports={G,newRun,hand,duel,fx,els,sp,SPC,FOES,RULES,COST,PACKS,base,full,R,F,MAX,bets,str,label,key1,EK,NODE};
+if(typeof module!=='undefined')module.exports={G,newRun,hand,duel,fx,els,sp,SPC,FOES,RULES,COST,PACKS,base,full,seen,R,F,MAX,bets,str,label,key1,EK,NODE};
