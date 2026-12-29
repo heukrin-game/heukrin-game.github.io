@@ -286,7 +286,7 @@ function sub(){const S=C.S,e=$('sub');let h='';if(split()&&tab==='foes'&&S.act<4
 function regCard(k){const S=C.S,r=C.REG[k],o=S.reg[k],T=C.RT[r.t],D=o&&o!=='me'&&C.FD[o],f=D&&C.foe(o),mine=o==='me'||(f&&f.st==='vassal'),ok=C.near(k)&&!mine;let h=`<div class="row"><h3 class="x">${r.n} <small>${T.n}</small></h3><small>${o==='me'?'우리 구역':D?`${D.n}${f.st==='vassal'?' (봉신)':''}`:'주인 없음'}</small></div><small>${T.d}</small>`;
  if(!mine&&D&&k===o){const kn=C.known(f);h+=`<small>${D.l}의 본거지입니다. 점령전이 아니라 출정으로 무너뜨립니다. 지키는 병력: ${kn?`${C.UNIT[D.u].n} ${Math.round(f.num)}명과 ${D.l}`:'모름. 첩보로 알 수 있습니다'}${C.outer(f)?`. 바깥 구역 ${C.outer(f)}곳이 보급을 댑니다`:''}</small><div class="btns">${f.st==='free'?B('war:'+o,C.canReach(f)?'출정 <small>행동력 2</small>':'길이 닿지 않음','bad',locked(o)||S.ap<2||!C.canReach(f))+B('open2:'+o,`${D.l}에게 말을 건다`):''}</div>`}
  else if(!mine){const kn=!D||C.known(f);if(!D&&r.t==='cap')h+='<small>핵이 부서진 뒤, 주인을 잃은 병사들의 망령이 떠돌고 있습니다. 점령하면 우리 땅이 됩니다.</small>';h+=`<small>지키는 병력: ${kn?`${D?C.UNIT[D.u].n:'떠도는 망령'} ${C.garr(k)}명쯤`:'모름. 첩보로 알 수 있습니다'}</small><div class="btns">${B('rgn:'+k,ok?`점령전 <small>행동력 1</small>`:'맞닿은 우리 땅이 없음','bad',!ok||S.ap<1||(D&&locked(o)))}${D&&f.st==='free'?B('open2:'+o,`${D.l}에게 말을 건다`):''}</div>`}return h}
-function report(){const S=C.S,a=S.tu&&!(TU[S.tu.i]||{}).end?[]:C.advise();let h=(S.tu?'':(g=>`<div class="goal"><small>이번 막의 목표</small><b class="x">${g[0]}</b>${g[1]?`<small>${g[1]}</small>`:''}</div>`)(C.actGoal()))+plan1Box()+`<div class="row"><h3 class="x">${Fn.nm()}의 보고</h3></div>`;
+function report(){const S=C.S,a=S.tu&&!(TU[S.tu.i]||{}).end?[]:C.advise();let h=(S.tu?'':(g=>`<div class="goal"><small>이번 막의 목표</small><b class="x">${g[0]}</b>${g[1]?`<small>${g[1]}</small>`:''}</div>`)(C.actGoal()))+plan1Box()+`<div class="row"><h3 class="x">${Fn.nm()}의 보고</h3>${HL.length&&!S.tu?'<button data-h="o" class="hbm">지난 대화</button>':''}</div>`;
  if(S.raid){const p=C.plans(),n=S.raid.day-S.day,lv=S.sec.lv;h+=`<button data-a="plan" class="bad"><b>${n?n+'일 뒤':'오늘'} 밤, ${C.raidName(S.raid)}${S.raid.rev?'의 반란':` 침입${S.raid.reg?`, ${C.raidWhere(S.raid)}`:''}`}</b><br><small>${lv<3?feel(p.base.p):`병력만 ${p.base.p}%${p.lord?`, 주인님 참전 ${p.lord.p}%`:''}`}. 눌러서 방어 계획 보기</small></button>`}
  h+=a.map(x=>B('tab:'+x.tab+(x.at?':'+x.at:''),`<b>${x.t}</b><br><small>${x.w}</small>`)).join('')||(S.raid?'':S.tu&&!(TU[S.tu.i]||{}).end?'<small>“위에 적어 둔 것부터 하나씩 하시면 됩니다, 주인님.”</small>':'<small>“오늘은 급한 일이 없어요, 주인님. 하루를 보내셔도 좋습니다.”</small>');$('adv').innerHTML=h}
 const feel=p=>p>=80?'“충분히 막을 수 있어요”':p>=55?'“할 만해 보여요”':p>=35?'“아슬아슬해요”':p>=12?'“버겁겠어요”':'“지금 이대로는 안 돼요”';
@@ -342,7 +342,26 @@ async function flow(){const S=C.S;if(busy)return;if(S.qx&&S.qx.f&&!evRes)return 
 let acts=[];const close=()=>{$('dlg').className='';$('dlg').innerHTML=''};
 // 창이 열린 동안 뒤쪽 화면은 누를 수 없습니다
 new MutationObserver(()=>{const on=!!$('dlg').className;$('top').inert=on;$('main').inert=on}).observe($('dlg'),{attributes:true,attributeFilter:['class']});
-const show=(h,f)=>{acts=f||[];$('dlg').innerHTML=h.replaceAll('비서님',()=>Fn.nm&&C.S?['','시녀','집사','책사','재상'][C.S.sec.lv]+'님':'비서님');$('dlg').className='on';$('toast').className='';$('dlg').focus({preventScroll:true})};
+// ---------- 지난 대화 ----------
+// 이야기 장면과 물음을 쌓아 두고 다시 봅니다. 보기만 할 뿐, 고른 것은 바뀌지 않습니다
+const HL=[];let hi=-1,cur=null;
+const hLog=(h,f)=>{cur=null;if(/^\s*<div class="[^"]*ttl/.test(h))HL.length=0;if(!f||!f.length||!/^<div class="box (scn|pc)?\s*"/.test(h)||!h.includes('scn')&&!h.includes('“'))return f;const l=HL[HL.length-1],e=l&&l.h===h&&l.p===undefined?l:{h};if(e!==l){HL.push(e);if(HL.length>60)HL.shift()}cur=e;return f.map((g,i)=>(...a)=>{e.p=i;return g(...a)})};
+const hPrev=()=>HL.length-(cur&&$('dlg').className?1:0);
+// 전투나 관리 창 위에서는 열지 않습니다
+const hCan=()=>hi>=0||hPrev()>0&&(!$('dlg').className||!!cur);
+function hShow(i){if(i<0){toast('여기가 가장 처음 대화입니다.');return}if(i>=hPrev())return hClose();hi=i;const e=HL[i],b=$('hist');b.innerHTML=e.h;b.querySelectorAll('.hb').forEach(x=>x.remove());b.querySelectorAll('[data-o]').forEach((x,k)=>{x.disabled=true;x.removeAttribute('data-o');if(k===e.p){x.classList.add('hp');x.insertAdjacentHTML('afterbegin','✓ ')}});
+ b.firstElementChild.insertAdjacentHTML('beforeend',`<div class="hnav"><button data-h="-1" ${i?'':'disabled'}>◀ 이전</button><small>지난 대화 ${i+1}/${hPrev()}</small><button data-h="1">${i+1<hPrev()?'다음 ▶':'돌아가기'}</button><button data-h="x" aria-label="지난 대화 닫기">✕</button></div>`);
+ b.className='on';$('dlg').inert=$('top').inert=$('main').inert=true;b.focus({preventScroll:true})}
+function hClose(){hi=-1;$('hist').className='';$('hist').innerHTML='';const on=!!$('dlg').className;$('dlg').inert=false;$('top').inert=$('main').inert=on;if(on)$('dlg').focus({preventScroll:true})}
+const hBack=()=>{if(!hCan())return 0;hShow(hi>=0?hi-1:hPrev()-1);return 1};
+document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('[data-h]');if(!x)return;e.stopPropagation();e.preventDefault();const k=x.dataset.h;k==='x'?hClose():k==='o'?hBack():hShow(hi+ +k)},true);
+document.addEventListener('keydown',e=>{if(zm||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;const K=e.key;if(K==='Backspace'){if(hBack()){e.preventDefault();e.stopPropagation()}}else if(hi>=0&&['ArrowLeft','ArrowRight','Escape'].includes(K)){e.preventDefault();e.stopPropagation();K==='Escape'?hClose():hShow(hi+(K==='ArrowLeft'?-1:1))}},true);
+// 휴대폰의 뒤로 가기: 대화 중에는 지난 대화를, 그 밖에는 한 번 더 눌러야 게임을 나갑니다
+const hD=()=>(history.state&&history.state.d)||0;let hSkip=0;
+const hArm=()=>{try{for(let d=hD();d<10;d++)history.pushState({d:d+1},'')}catch(e){}};
+if(matchMedia('(pointer:coarse)').matches){document.addEventListener('click',hArm);
+ addEventListener('popstate',()=>{if(hSkip){hSkip=0;return}if(zm)return unzoom();if(hi>=0||$('dlg').className&&hCan()){hBack();return}toast('한 번 더 누르면 게임을 나갑니다.');if(hD()){hSkip=1;history.go(-hD())}})}
+const show=(h,f)=>{acts=hLog(h,f)||[];if(cur&&hPrev()>0)h=h.replace(/<\/div>\s*$/,'<button class="hb" data-h="o">◀ 지난 대화</button></div>');$('dlg').innerHTML=h.replaceAll('비서님',()=>Fn.nm&&C.S?['','시녀','집사','책사','재상'][C.S.sec.lv]+'님':'비서님');$('dlg').className='on';$('toast').className='';$('dlg').focus({preventScroll:true})};
 const TALL=['ev_hero','ev_hero_m'];const ask=(t,x,o,pic)=>new Promise(r=>show(`<div class="box ${pic?'pc':''}">${pic?`<img class="pic ${pic[0]==='d'?'gold':TALL.includes(pic)?'tall':''}" alt="" src="img/${pic}.webp">`:''}<h2>${t}</h2><p>${x}</p><div class="opt">${o.map((b,i)=>`<button data-o="${i}" class="${b[2]||''}">${b[0]}${b[1]?`<br><small>${b[1]}</small>`:''}</button>`).join('')}</div></div>`,o.map((b,i)=>()=>{close();r(i)})));
 // 이야기 장면. img/cg_이름.webp 그림이 생기면 그것을 크게 보여 줍니다.
 const CG={};const cgOk=n=>new Promise(r=>{if(!n||!CG.list||!CG.list.includes(n))return r(0);r(1)});CG.list=V.ART;
