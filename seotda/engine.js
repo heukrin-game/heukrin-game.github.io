@@ -57,11 +57,13 @@ function hand(cs,r){
  if(cs.some(c=>!c.n||c.s==='two')){const F=cs.map((c,i)=>forms(c,cs.filter((_,j)=>j!==i)));for(const a of F[0])for(const b of F[1])for(const c of F[2]){const x=plain([a,b,c],r);if(!h||x.v>h.v)h=x}}
  else h=plain(cs,r);
  const has=(n,f=()=>1)=>cs.some(c=>(c.n===n||c.s==='two'&&(n===4||n===9))&&f(c));
- h={...h};
- if(has(3)&&has(7))h.c=cs.some(c=>c.s==='hawk')?2:1;
- if(has(4)&&has(9)&&cs.filter(c=>c.n===4||c.n===9).length>1)h.g=has(4,c=>c.k==='열끗')&&has(9,c=>c.k==='열끗')?409:306;
+ const sp=[],lo=v=>r==='low'?9-v:v;
+ if(has(3)&&has(7)){const k=cs.some(c=>c.s==='hawk')?2:1;if(h.v<(k===2?610:409))sp.push({t:k===2?'매의 땡잡이':'땡잡이',v:lo(0),c:k})}
+ if(has(4)&&has(9)&&cs.filter(c=>c.n===4||c.n===9).length>1){const g=has(4,c=>c.k==='열끗')&&has(9,c=>c.k==='열끗')?409:306;if(h.v<g)sp.push({t:g===409?'멍텅구리구사':'구사',v:lo(3),g})}
+ h={...h,sp};
  if(memo.size>4e5)memo.clear();memo.set(k,h);return h}
-const label=h=>h.t+(h.c===2?' + 매의 땡잡이':h.c?' + 땡잡이':'')+(h.g===409?' + 멍텅구리구사':h.g?' + 구사':'');
+// 한 번에 하나의 족보만 쓴다. 고를 것이 있을 때만 여러 개
+const opts=(cs,r)=>{const h=hand(cs,r);return[{t:h.t,v:h.v},...h.sp]};
 const catches=(x,y)=>x.c&&(y.v>400&&y.v<=409||x.c===2&&(y.v===410||y.v>600&&y.v<=610));
 const re=(x,y)=>x.g&&y.v<=x.g;
 // 성질
@@ -79,12 +81,12 @@ function fx(cs,r){const f={win:1,lose:1,def:1,plus:0,heal:0,gold:0},N=els(cs,r).
  return f}
 // 상대가 녹을 띄우면 내 성질은 사라진다
 const seen=(foe,r)=>els(foe,r).names.includes('녹')?'dye':r;
-const full=(cs,r)=>[...els(cs,r).names,label(hand(cs,r))].join(' ');
-// 승부: w 1/0/-1, how: catch, re, tie
-function duel(a,b,r){const x=hand(a,r),y=hand(b,r);let w=Math.sign(x.v-y.v)||Math.sign(els(a,seen(b,r)).max-els(b,seen(a,r)).max);
- if(w<0){if(catches(x,y))return{w:1,how:'catch'};if(re(x,y))return{w:0,how:'re'}}
- if(w>0){if(catches(y,x))return{w:-1,how:'catch'};if(re(y,x))return{w:0,how:'re'}}
- return{w,how:w?'':'tie',v:x.v}}
+const full=(cs,r,o)=>[...els(cs,r).names,(o||hand(cs,r)).t].join(' ');
+// 승부: w 1/0/-1, how: catch, re, tie. p, q는 각자 고른 족보
+function duel(a,b,r,p,q){const x=p||hand(a,r),y=q||hand(b,r);
+ if(catches(x,y))return{w:1,how:'catch'};if(catches(y,x))return{w:-1,how:'catch'};
+ if(re(x,y)||re(y,x))return{w:0,how:'re'};
+ const w=Math.sign(x.v-y.v)||Math.sign(els(a,seen(b,r)).max-els(b,seen(a,r)).max);return{w,how:w?'':'tie'}}
 const str=v=>v<10?v*.045:v<400?.46+(v-301)*.012:v<=410?.58+(v-400)*.02:v<500?.8:v<=508?.82:v<=530?.86:v<=610?.9:v<800?.93:v<900?.95:.97;
 // 네 장 중 두 장 고르기 (도깨비용)
 function bestPair(h,deck,r){let B=null;for(let i=0;i<h.length;i++)for(let j=0;j<i;j++){const rest=[...deck,...h.filter((_,k)=>k!==i&&k!==j)];let v=0;for(const z of rest){const t=[h[i],h[j],z],f=fx(t,r);v+=str(hand(t,r).v)*(f.win>1?1.15:1)+(f.def<1?.05:0)}v/=rest.length;if(!B||v>B.v)B={v,i,j}}return B}
@@ -129,16 +131,21 @@ const G={
   Object.assign(S,{ph:'lay',hand:S.deck.splice(0,4),mine:[],pot:0,res:null,next:[],canSmoke:S.smoke,smoke:false});S.round++;S.hands++},
  doSmoke(S,i){S.fu.push(S.open[i]);S.open[i]=S.fd.shift();S.canSmoke=false},
  lay(S,i,j,p){const m=[S.hand[i],S.hand[j]];S.deck=mix([...S.deck,...S.hand.filter((_,k)=>k!==i&&k!==j)]);S.hand=[];S.mine=m;S.pot=S.fixed?S.carry:p+S.carry;S.carry=0;S.fixed=false;S.next=S.deck.splice(0,m.some(c=>c.s==='more')?2:1);S.ph='flip'},
- flip(S){if(S.next.length>1){S.ph='two';return}S.mine.push(S.next.pop());S.ph='act'},
- keep(S,i){S.used.push(S.next[1-i]);S.mine.push(S.next[i]);S.next=[];S.ph='act'},
+ flip(S){if(S.next.length>1){S.ph='two';return}S.mine.push(S.next.pop());G.made(S)},
+ keep(S,i){S.used.push(S.next[1-i]);S.mine.push(S.next[i]);S.next=[];G.made(S)},
+ made(S){const o=opts(S.mine,R(S));G.foePick(S);S.mo=o[0];S.ph=o.length>1?'pick':'act'},
+ choose(S,i){S.mo=opts(S.mine,R(S))[i];S.ph='act'},
+ rest1(S){const u=S.mine.slice(0,2).map(key1);return S.cards.filter(c=>{const i=u.indexOf(key1(c));if(i<0)return true;u.splice(i,1);return false})},
+ odds(S,q){const l=G.rest1(S);return l.reduce((p,c)=>p+(1-duel([S.mine[0],S.mine[1],c],G.foe3(S),R(S),null,q).w)/2,0)/l.length},
+ foePick(S){let b=null;for(const q of opts(G.foe3(S),R(S))){const v=G.odds(S,q);if(!b||v>b.v)b={v,q}}S.fo=b.q},
  foe3:S=>[...S.open,S.hid],
- foeP(S){const u=S.mine.slice(0,2).map(key1),r=S.cards.filter(c=>{const i=u.indexOf(key1(c));if(i<0)return true;u.splice(i,1);return false}),o=G.foe3(S);return r.reduce((p,c)=>p+(1-duel([S.mine[0],S.mine[1],c],o,R(S)).w)/2,0)/r.length},
- raise(S){if(G.foeP(S)<F(S).fold){const d=fx(G.foe3(S),R(S)).free?0:S.pot,w=duel(S.mine,G.foe3(S),R(S)).w;S.foe=Math.max(0,S.foe-d);S.st.b++;return G.fin(S,{k:'foefold',d,w})}S.pot*=2;G.show(S)},
+ foeP:S=>G.odds(S,S.fo),
+ raise(S){if(G.foeP(S)<F(S).fold){const d=fx(G.foe3(S),R(S)).free?0:S.pot,w=duel(S.mine,G.foe3(S),R(S),S.mo,S.fo).w;S.foe=Math.max(0,S.foe-d);S.st.b++;return G.fin(S,{k:'foefold',d,w})}S.pot*=2;G.show(S)},
  check(S){if(G.foeP(S)>F(S).up||Math.random()<F(S).bluff){S.ph='call';return}G.show(S)},
  call(S){S.pot*=2;G.show(S)},
- die(S){const d=fx(S.mine,R(S)).free?0:Math.ceil(S.pot/2),w=duel(S.mine,G.foe3(S),R(S)).w;S.me=Math.max(0,S.me-d);S.st.d++;G.fin(S,{k:'die',d,w})},
- show(S){const r=R(S),o=G.foe3(S),a=fx(S.mine,seen(o,r)),b=fx(o,seen(S.mine,r)),D=duel(S.mine,o,r),w=D.w,h=hand(S.mine,r);
-  if(!S.best||h.v>S.best.v)S.best={v:h.v,t:full(S.mine,r)};if(a.smoke)S.smoke=true;const rust=(seen(S.mine,r)!==r?1:0)+(seen(o,r)!==r?2:0);
+ die(S){const d=fx(S.mine,R(S)).free?0:Math.ceil(S.pot/2),w=duel(S.mine,G.foe3(S),R(S),S.mo,S.fo).w;S.me=Math.max(0,S.me-d);S.st.d++;G.fin(S,{k:'die',d,w})},
+ show(S){const r=R(S),o=G.foe3(S),a=fx(S.mine,seen(o,r)),b=fx(o,seen(S.mine,r)),D=duel(S.mine,o,r,S.mo,S.fo),w=D.w,h=S.mo;
+  if(!S.best||h.v>S.best.v)S.best={v:h.v,t:full(S.mine,r,h)};if(a.smoke)S.smoke=true;const rust=(seen(S.mine,r)!==r?1:0)+(seen(o,r)!==r?2:0);
   const spa=()=>{if(b.spa&&S.foe>0)S.foe=Math.min(F(S).hp,S.foe+b.spa);if(!a.spa||S.me<=0)return 0;const h=Math.min(a.spa,MAX-S.me);S.me+=h;return h};
   if(!w){const big=D.how==='re'||h.v>300,can=big&&S.dbl<2;S.carry=S.pot*(can?2:1);S.fixed=big;S.dbl=can?S.dbl+1:S.dbl;return G.fin(S,{k:'draw',w,how:D.how,big,can,smoke:a.smoke,rust,h:spa()})}
   const W=w>0?a:b,L=w>0?b:a,m=W.win*L.lose*(W.pierce?1:L.def),d=m?Math.round(S.pot*m)+W.plus:0;
@@ -163,4 +170,4 @@ const G={
  trade(S){S.offer=draw3(0,0,.5);S.from='inn';S.q=[];S.ph='offer'},
  leave(S){S.ph='map'}
 };
-if(typeof module!=='undefined')module.exports={G,newRun,hand,duel,fx,els,sp,SPC,FOES,RULES,COST,PACKS,base,full,seen,R,F,MAX,bets,str,label,key1,EK,NODE};
+if(typeof module!=='undefined')module.exports={G,newRun,hand,duel,fx,els,sp,SPC,FOES,RULES,COST,PACKS,base,full,seen,R,F,MAX,bets,str,opts,key1,EK,NODE};
