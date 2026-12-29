@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>도깨비 섯다 시험판</title>
+<meta name="claude:search" content="체력을 판돈으로 걸고 도깨비와 치는 세장섯다 덱빌딩 로그라이크 시험판입니다. 네 장 중 두 장을 깔고 오른쪽 한 장을 뒤집어 138광땡, 고도리 같은 족보를 만들고, 갈림길 지도를 지나며 20장 덱을 바꿔 도깨비 대왕에 도전합니다. 담요색 바탕에 글자로만 적힌 화투 패가 나옵니다.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700&display=swap">
+<style>
+:root{--bg:#454b32;--deep:#2b301e;--card:#fbf5e6;--ink:#1c1a14;--pale:#f2efdc;--red:#c9202e;--f:#c9202e;--w:#1d62b5;--a:#2f7d4f;--m:#94690a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--pale);font:16px/1.5 "Noto Sans KR",sans-serif;overflow-x:clip;color-scheme:dark}
+h1,h2,.big,.c b{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;line-height:1.1;margin:0}
+.w:not(.c){max-width:760px;margin:auto;padding:12px 16px}
+button{font:700 16px "Noto Sans KR",sans-serif;min-height:48px;border:0;border-radius:8px;padding:8px 12px;background:#6d7550;color:#fff;cursor:pointer}
+button.go{background:var(--red)}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid #ffe08a;outline-offset:2px}p{margin:0}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--red);color:#fff}
+.row{display:flex;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;align-items:baseline}
+#rule{background:#1c1a14;color:#ffe08a;font-size:15px}#rule .w{padding-block:7px}
+h1{font-size:27px}
+.bar{height:14px;background:#0005;border-radius:4px;overflow:hidden;margin:5px 0}
+.bar i{display:block;height:100%;background:#ffe08a;transition:width .4s}
+#say{background:var(--card);color:var(--ink);border-radius:8px;padding:6px 12px;margin-top:6px}
+.side{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;margin-bottom:10px}
+.two{display:flex;gap:8px}
+.c{width:66px;height:102px;border-radius:6px;background:var(--card);color:var(--ink);border:3px solid var(--k,#8a8570);padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 15px/1.2 "Noto Sans KR",sans-serif;flex:none;text-align:center}
+.c b{font-size:34px}.c span{color:var(--k)}.c.f{--k:var(--f)}.c.w{--k:var(--w)}.c.a{--k:var(--a)}.c.m{--k:var(--m)}
+.c.sp{background:#ffe08a}.c.sp small{font-size:13px}
+.c.sel{transform:translateY(-6px);box-shadow:0 0 0 4px #fff}button.c:disabled{opacity:1}.c.used{opacity:.3}
+.back{background:var(--red);border-color:#8f101c;color:#fff}.slot{background:none;border:2px dashed #aab086;color:var(--pale)}
+.wait{animation:tr .12s infinite}@keyframes tr{50%{transform:rotate(1.8deg)}}
+.new{animation:fl .35s}@keyframes fl{0%{transform:scaleX(0)}}
+.big{font-size:29px}.nt{font-size:14px;color:#ffe08a}
+#act{display:grid;gap:10px;min-height:150px;align-content:start}
+.btns{display:flex;gap:8px;flex-wrap:wrap}.btns button{flex:1 1 130px}
+.odds{display:flex;flex-wrap:wrap;gap:6px;font-size:14px}.odds span{background:var(--deep);border-radius:6px;padding:3px 9px}.odds .h{background:#ffe08a;color:var(--ink);font-weight:700}
+footer{background:var(--deep)}footer .bar i{background:#8fce7a}
+details{font-size:15px;border-top:1px solid #59603f}summary{cursor:pointer;min-height:44px;padding-top:10px;font-weight:700}
+ul{margin:4px 0 12px;padding-left:1.2em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,68px);gap:8px;justify-content:center;padding-bottom:12px}
+.ov h2{font-size:32px}.ov{display:grid;gap:14px;padding-block:20px}
+.two{flex-wrap:wrap}.side .two{flex-wrap:nowrap}
+.map{display:grid;gap:6px}.map .r{display:grid;grid-template-columns:34px repeat(2,minmax(0,1fr));gap:8px;align-items:stretch}.map .r>b{align-self:center;text-align:center}.map .r>*:nth-child(2):last-child{grid-column:2/4}
+.nd{border-radius:8px;padding:7px 10px;background:#3a4029;font-size:15px;line-height:1.35;text-align:left;min-height:46px;color:#cfd3b4}.nd small{font-size:13px;display:block}button.nd{background:var(--red);color:#fff}.nd.was{background:#8fce7a;color:var(--ink)}.nd.off{opacity:.45}.nd.el{border:2px solid #ffe08a}
+.get{display:grid;grid-template-columns:68px minmax(0,1fr) auto;gap:12px;align-items:center}
+</style>
+<div id="rule"><div class="w" style="padding-block:7px"></div></div>
+<div id="game">
+<header><div class="w"><div class="row"><h1 id="fn"></h1><span>체력 <b id="fh"></b></span></div><div class="bar"><i id="fb"></i></div><p id="say" aria-live="polite"></p></div></header>
+<main class="w">
+<div class="side"><div class="two" id="ft"></div><div id="fi"></div></div>
+<div class="side"><div class="two" id="mt"></div><div id="mi"></div></div>
+<div id="act"></div>
+</main>
+</div>
+<div id="ov" class="w ov" hidden></div>
+<footer><div class="w"><div class="row"><span>내 체력 <b id="mh"></b></span><span id="info"></span></div><div class="bar"><i id="mb"></i></div>
+<details><summary>족보표</summary><ul><li><b>138광땡</b></li><li><b>고도리</b>: 2·4·8월 열끗</li><li><b>홍단</b>(1·2·3월 띠), <b>초단</b>(4·5·7월 띠), <b>청단</b>(6·9·10월 띠): 우열 없음</li><li><b>388 &gt; 338 &gt; 188 &gt; 118 &gt; 133 &gt; 113광땡</b></li><li><b>888 &gt; 333 &gt; 111광땡</b></li><li><b>세장땡</b>: 장장장땡부터 111땡</li><li><b>38 &gt; 18 &gt; 13광땡</b></li><li><b>쌍광</b>: 8 &gt; 3 &gt; 1</li><li><b>장땡</b>부터 1땡</li><li><b>알리</b>(1·2) &gt; 독사(1·4) &gt; 구삥(1·9) &gt; 장삥(1·10) &gt; 장사(4·10) &gt; 세륙(4·6)</li><li>갑오부터 망통</li></ul><p>세 장 족보가 아니면 세 장 중 가장 좋은 두 장으로 셉니다. 아래 셋은 질 상황에서 저절로 발동합니다.</p><ul><li><b>땡잡이</b>(3·7월): 9땡 이하를 잡음. 매의 7이면 장땡과 세장땡까지</li><li><b>구사</b>(4·9월): 상대가 알리 이하면 재경기</li><li><b>멍텅구리구사</b>(4·9월 열끗): 상대가 9땡 이하면 재경기</li></ul></details>
+<details><summary>성질과 무승부</summary><ul><li>불 두 장 <b>화염</b>: 이기면 피해 1.5배. 세 장 <b>대화염</b>: 2배</li><li>물 두 장 <b>물결</b>: 져도 피해 절반. 세 장 <b>해일</b>: 피해 없음</li><li>쇠 두 장 <b>황금</b>: 이기면 판돈만큼 골드 추가. 세 장 <b>금맥</b>: 두 배</li><li>불+물+쇠 <b>담금질</b>: 다음 판에 도깨비가 깐 패 하나를 버리게 함</li><li>화염, 물결, 황금이 적힌 패는 한 장이 두 장 몫을 합니다.</li></ul><p>족보가 같으면 같은 성질을 더 많이 맞춘 쪽이 이깁니다. 그래도 같으면 알리 이상은 묻고 더블, 끗은 판돈만 넘깁니다. 더블은 연속 두 번까지입니다.</p></details>
+<details><summary>내 덱 보기</summary><div class="grid" id="dm"></div></details>
+<details id="fdw"><summary id="dfs"></summary><p class="nt" id="dfn"></p><div class="grid" id="df"></div></details>
+</div></footer>
+<script src="engine.js?v=1798563387"></script>
+<script>
+{
+const $=i=>document.getElementById(i),wait=ms=>new Promise(r=>setTimeout(r,ms));
+let S,sel=[],one=-1,busy=false;
+const kind=c=>c.s==='blank'?'':c.k;
+const face=(c,tag='div',x='',cls='')=>`<${tag} class="c ${c.e||''} ${c.s||c.x?'sp':''} ${cls}" ${x}>${c.e?`<span>${c.x?SYN[c.e]:E[c.e]}</span>`:''}<b>${c.s==='two'?'4/9':c.n||'?'}</b>${c.s?`<small>${SPC[c.s].t.replace(/ ?[0-9]+광?$/,'')}</small>`:c.k}</${tag}>`;
+const name=c=>c.s?SPC[c.s].t:`${c.e?(c.x?SYN[c.e]:E[c.e])+' ':''}${c.n} ${c.k}`;
+const bt=(id,t,go,off)=>`<button id="${id}" class="${go?'go':''}" ${off?'disabled':''}>${t}</button>`;
+const desc=c=>c.s?SPC[c.s].d:c.x?`혼자서 ${E[c.e]} 두 장 몫을 합니다.`:'';
+const notes=m=>m.filter(c=>c.s).map(c=>`<p class="nt">${SPC[c.s].t}: ${SPC[c.s].d}</p>`).join('');
+const sorted=a=>[...a].sort((x,y)=>x.n-y.n);
+const cnt=n=>S.cards.filter(c=>c.n===n).length;
+const PLAY=['lay','flip','two','act','call','res'];
+const say=t=>S.say=t;
+const KEY='seotda-save',hot=window.claude?.hot;
+const save=()=>{if(!hot)try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch{return null}};
+
+function show(){
+ save();
+ const g=!PLAY.includes(S.ph);$('game').hidden=g;$('ov').hidden=!g;
+ $('rule').firstElementChild.innerHTML=`<b>대왕의 규칙: ${RULES[S.rule].t}.</b> ${RULES[S.rule].d}`;
+ $('mh').textContent=`${S.me} / ${MAX}`;$('mb').style.width=S.me/MAX*100+'%';
+ $('info').textContent=`골드 ${S.gold}, `+(g?`바꾼 패 ${S.swaps}장`:`덱 ${S.deck.length}장, 이 상대와 ${S.hands}번째 판`);
+ const dim=(all,used)=>{const u=used.map(key1);return sorted(all).map(c=>{const i=u.indexOf(key1(c));if(i>=0)u.splice(i,1);return face(c,'div','',i>=0?'used':'')}).join('')};
+ $('dm').innerHTML=dim(S.cards,g?[]:S.used);$('fdw').hidden=g;
+ if(g)return ({map,shop,dye,inn,offer,swap,end})[S.ph]();
+ const fa=[...S.fd,...S.fu,...(S.ph==='res'?[]:G.foe3(S))];
+ $('dfs').textContent=F(S).n+' 덱 보기';$('df').innerHTML=dim(fa,S.fu);$('dfn').innerHTML=sorted(fa).filter(c=>c.s).map(c=>SPC[c.s].t+': '+SPC[c.s].d).join('<br>');
+ const r=R(S),res=S.ph==='res',o=G.foe3(S),m=S.mine,l=m.length,done=l===3;
+ $('fn').textContent=F(S).n;$('fh').textContent=`${S.foe} / ${F(S).hp}`;$('fb').style.width=S.foe/F(S).hp*100+'%';$('say').textContent=S.say;
+ $('ft').innerHTML=S.open.map(c=>face(c)).join('')+(res?face(S.hid,'div','','new'):'<div class="c back">숨김</div>');
+ $('fi').innerHTML=(res?`<div class="big">${full(o,r)}</div>`:'')+notes(res?o:S.open);
+ const lay=l?m:sel.map(i=>S.hand[i]);
+ $('mt').innerHTML=[0,1].map(i=>lay[i]?face(lay[i]):'<div class="c slot">왼쪽</div>').join('')+(done?face(m[2],'div','','new'):S.ph==='flip'?'<div class="c back wait">오른쪽</div>':'<div class="c slot">오른쪽</div>');
+ $('mi').innerHTML=(done?`<div class="big">${full(m,r)}</div>`:'')+(S.pot?`<p>판돈 <b>${S.pot}</b></p>`:S.carry?`<p>${S.fixed?'묻고 더블':'넘어온 판돈'} <b>${S.carry}</b></p>`:'')+notes(lay.concat(done?[]:[]));
+ act(r);
+}
+function odds(a,b,r){
+ const o={},e={},pool=[...S.deck,...S.hand.filter((_,i)=>!sel.includes(i))],n=pool.length,pc=x=>Math.round(x/n*100)+'%';
+ pool.forEach(z=>{const t=[a,b,z],h=hand(t,r),k=h.v>300?h.t:'끗';o[k]=o[k]||[0,h.v];o[k][0]++;if(h.c)e[h.c===2?'매의 땡잡이':'땡잡이']=(e[h.c===2?'매의 땡잡이':'땡잡이']||0)+1;if(h.g){const q=h.g===409?'멍텅구리구사':'구사';e[q]=(e[q]||0)+1}els(t,r).names.forEach(q=>e[q]=(e[q]||0)+1)});
+ return `<div class="odds">${Object.entries(o).sort((x,y)=>y[1][1]-x[1][1]).map(([k,v])=>`<span class="${v[1]>400?'h':''}">${k} ${pc(v[0])}</span>`).join('')}</div><div class="odds">${Object.entries(e).map(([k,v])=>`<span>${k} ${pc(v)}</span>`).join('')}</div>`;
+}
+function act(r){
+ const a=$('act'),half=S.mine.length===3&&fx(S.mine,r).free?0:Math.ceil(S.pot/2);
+ if(S.ph==='lay'){const ok=sel.length===2;a.innerHTML=`<p>${ok?'오른쪽 한 장까지 합친 결과의 확률입니다.':'네 장 중 깔 패 두 장을 고르세요. 나머지는 덱으로 돌아갑니다.'}</p><div class="two">${S.hand.map((c,i)=>face(c,'button',`data-h="${i}"`,sel.includes(i)?'sel':'')).join('')}</div>${notes(S.hand.filter((_,i)=>!sel.includes(i)))}${ok?odds(...sel.map(i=>S.hand[i]),r):''}${S.canSmoke?`<p class="nt">담금질의 김이 자욱합니다. 버리게 할 패를 고르세요.</p><div class="btns">${S.open.map((c,i)=>`<button data-s="${i}">${name(c)} 버리게 하기</button>`).join('')}</div>`:''}<div class="btns">${(S.fixed?[0]:bets(S)).map(p=>`<button class="go" data-p="${p}" ${ok?'':'disabled'}>판돈 ${p+S.carry} 걸고 뒤집기</button>`).join('')}</div>${S.hands%4===0&&!S.fixed?'<p class="nt">다음 판부터 판돈이 10 오릅니다.</p>':''}`}
+ else if(S.ph==='flip')a.innerHTML='';
+ else if(S.ph==='two')a.innerHTML=`<p>급한 2 덕분에 두 장을 뒤집었습니다. 하나를 고르세요.</p>${S.next.map((c,i)=>`<div class="get">${face(c)}<b>${full([...S.mine,c],r)}</b><button class="go" data-t="${i}">고른다</button></div>`).join('')}`;
+ else if(S.ph==='act')a.innerHTML=`<div class="btns">${bt('raise',`판돈 ${S.pot*2}로 올린다`,1)}${bt('check','이대로 깐다')}${bt('die',`죽는다 (체력 -${half})`)}</div>`;
+ else if(S.ph==='call')a.innerHTML=`<p>도깨비가 판돈을 <b>${S.pot*2}</b>로 올렸습니다.</p><div class="btns">${bt('call','받는다',1)}${bt('die',`죽는다 (체력 -${half})`)}</div>`;
+ else{const [t,d]=result();a.innerHTML=`<div class="big">${t}</div><p>${d}</p><div class="btns">${bt('cont',S.foe<=0||S.me<=0?'계속':'다음 판',1)}</div>`}
+}
+function result(){
+ const x=S.res,m=x.mul!==undefined&&x.mul!==1?` (효과로 ${x.mul}배)`:'',p=x.plus?` (추가 피해 ${x.plus} 포함)`:'',s=x.smoke?' 담금질의 김이 다음 판 도깨비의 패를 가립니다.':'';
+ if(x.k==='foefold')return['도깨비가 죽었습니다',`도깨비 체력 -${x.d}. ${x.w<0?'허세가 통했습니다!':'패를 까지 않아 효과와 골드는 없습니다.'}`];
+ if(x.k==='die')return['죽었습니다',`내 체력 -${x.d}. ${x.w>0?'이길 수 있던 판이었습니다.':x.w<0?'잘 피했습니다.':'비길 판이었습니다.'}`];
+ if(x.k==='draw')return[x.can?'묻고 더블!':x.how==='re'?'재경기!':'비겼습니다',(x.can?`다음 판은 판돈 ${S.carry}으로 바로 시작합니다.`:`판돈 ${S.carry}이 다음 판으로 넘어갑니다.`)+s];
+ if(x.k==='win')return[x.c?'땡을 잡았습니다!':'이겼습니다',`도깨비 체력 -${x.d}${m}${p}. 골드 +${x.g}.${x.h?` 체력 +${x.h}.`:''}${s}`];
+ return[x.c?'땡잡이에 잡혔습니다':'졌습니다',`내 체력 -${x.d}${m}${p}.${s}`];
+}
+function talk(){
+ const x=S.res;if(!x)return;const o=hand(G.foe3(S),R(S)),h=hand(S.mine,R(S));
+ say(x.k==='foefold'?(x.w<0?'뭐?! 내가 이기는 패였잖아!':'휴, 죽길 잘했군.'):x.k==='die'?(x.w>0?`푸하하! 나는 ${o.t}이었다!`:'눈치는 있구나.'):x.k==='draw'?(x.can?'좋다, 묻고 두 배다!':'다시! 다시 하자!'):x.k==='win'?(x.c?'땡잡이라고?! 내 땡이!':h.v===1000?'일, 일삼팔?! 전설의 패를 이 눈으로 보다니!':h.v>=600?`${h.t}이라니! 말도 안 돼!`:h.v>400?'제법이군.':'이번엔 봐준 거다!'):o.v>=600?`${o.t}이다! 크하하!`:pick(['내 이럴 줄 알았지.','목숨 값, 잘 받았다.']));
+}
+async function flip(){
+ busy=true;say(pick(['어디 한번 뒤집어 봐라.','손이 떨리는구나?','자, 자, 뒤집어라!']));show();
+ const pool=[...S.deck,...S.next],now=Math.min(...pool.map(z=>hand([...S.mine,z],R(S)).v)),top=Math.max(...pool.map(z=>hand([...S.mine,z],R(S)).v));
+ await wait(top>=600&&top>now?1900:top>400&&top>now?1400:900);
+ G.flip(S);busy=false;say(pick(['그래서, 어쩔 테냐?','표정이 다 보인다.','죽을 거면 지금 죽어라.']));show();
+}
+const nodeTxt=n=>{const f=n.f&&FOES[n.f],d={fight:'일반 패 1장, 골드 30',elite:'고유 패와 일반 패 1장씩, 골드 50',shop:'팩을 사고 체력을 채움',dye:'패 3장의 성질을 바꿈',inn:'체력 35 회복 또는 패 1장 교체',boss:'모든 족보를 노립니다'}[n.t];return `<b>${f?f.n:NODE[n.t]}</b>${f?` 체력 ${f.hp}`:''}<small>${f&&f.d&&n.t==='elite'?f.d+'. ':''}${d}</small>`};
+function map(){
+ const nx=S.at+1;
+ $('ov').innerHTML=`<h2>${nx?'어디로 갈까요?':'도깨비 세장섯다'}</h2>${nx?'':'<p>평범한 20장으로 시작해 여덟 칸을 지나 도깨비 대왕을 이기면 됩니다. 체력이 곧 판돈입니다. 네 장 중 두 장을 깔고, 오른쪽 한 장을 뒤집어 족보를 만드세요.</p>'}<div class="map">${S.map.map((c,i)=>`<div class="r"><b>${i===8?'끝':i+1}</b>${c.map((n,j)=>i===nx?`<button class="nd ${n.t==='elite'?'el':''}" data-n="${j}">${nodeTxt(n)}</button>`:`<div class="nd ${n.t==='elite'?'el':''} ${i<nx?(S.path[i]===j?'was':'off'):''}">${i<nx?`<b>${n.f?FOES[n.f].n:NODE[n.t]}</b>`:nodeTxt(n)}</div>`).join('')}</div>`).join('')}</div>`;
+}
+function shop(){
+ $('ov').innerHTML=`<h2>도깨비 야시장</h2><p>골드 <b>${S.gold}</b>, 체력 <b>${S.me}</b></p><p>일반 팩은 성질이 하나 붙은 패 3장 중 1장, 특수 팩은 혼자서 화염, 물결, 황금을 내는 패 3장 중 1장입니다. 광은 일반 팩에서 드물게 나옵니다.</p>
+ <div class="btns">${S.packs.map(k=>`<button data-k="${k}" ${S.gold<COST.pack?'disabled':''}>${PACKS[k][0]}<br>${PACKS[k][1]}<br>골드 ${COST.pack}</button>`).join('')}${S.sp?`<button id="buySp" ${S.gold<COST.spack?'disabled':''}>특수 팩<br>${S.sp}개 남음<br>골드 ${COST.spack}</button>`:''}</div>
+ <div class="btns">${bt('heal',`체력 +20, 골드 ${COST.heal}`,0,S.gold<COST.heal||S.me>=MAX)}${bt('leave','야시장을 나선다',1)}</div>`;
+}
+const deckPick=()=>`<div class="grid">${S.cards.map((x,i)=>face(x,'button',`data-c="${i}"`,one===i?'sel':'')).join('')}</div>`;
+function dye(){const c=S.cards[one];
+ $('ov').innerHTML=`<h2>물들이는 집</h2><p>패 <b>${S.dyes}장</b>의 성질을 더 바꿀 수 있습니다. 화염처럼 두 장 몫을 하는 패는 색만 바뀝니다.</p>${deckPick()}<div class="btns">${EK.map(k=>`<button data-e="${k}" style="background:var(--${k})" ${!c||!S.dyes||c.e===k?'disabled':''}>${E[k]}</button>`).join('')}</div><div class="btns">${bt('leave',S.dyes?'그만두고 나선다':'나선다',1)}</div>`}
+function inn(){$('ov').innerHTML=`<h2>주막</h2><p>하나만 할 수 있습니다. 지금 체력은 <b>${S.me}</b>입니다.</p><div class="btns">${bt('rest','쉬어 간다: 체력 +35',1)}${bt('trade','길손과 패를 바꾼다: 3장 중 1장',1)}</div>`}
+function offer(){
+ const f=S.from;
+ $('ov').innerHTML=`<h2>${f==='loot'?'고유 패를 빼앗으세요':'한 장을 고르세요'}</h2><p>${f==='loot'||f==='norm'?`${S.beat}를 이겼습니다. ${S.q.length||f==='norm'&&!FOES[S.f].elite?`골드 ${S.prize}과 체력 ${HEAL}을 얻었습니다. `:''}`:''}고른 패는 내 덱의 아무 패와 바꿉니다.</p>${S.offer.map((c,i)=>`<div class="get">${face(c)}<div><b>${name(c)}</b><p>${desc(c)}${c.n&&!c.s?` 내 덱에 ${c.n}월이 ${cnt(c.n)}장 있습니다.`:''}</p></div><button class="go" data-o="${i}">가진다</button></div>`).join('')}<div class="btns">${bt('skip','안 가진다')}</div>`;
+}
+function swap(){
+ const c=S.nw,o=S.cards[one];let t='';
+ if(o){const b=c.n?cnt(c.n):0;if(c.n)t=`${c.n}월이 ${b}장에서 <b>${b-(o.n===c.n)+1}장</b>이 됩니다.`;if(o.n&&cnt(o.n)===1&&o.n!==c.n)t+=` ${o.n}월은 한 장도 남지 않습니다.`}
+ $('ov').innerHTML=`<h2>어떤 패를 뺄까요?</h2><div class="get">${face(c)}<div><b>${name(c)}</b><p>${desc(c)}</p></div><span></span></div>${deckPick()}<p>${t}</p><div class="btns">${bt('swap',o?`${name(o)} 빼고 넣기`:'뺄 패를 고르세요',1,!o)}${bt('skip','안 넣는다')}</div>`;
+}
+function end(){const s=S.st;$('ov').innerHTML=`<h2>${S.me>0?'도깨비 대왕을 이겼습니다':F(S).n+'에게 졌습니다'}</h2><ul><li>${S.at===8?'대왕까지 도착했습니다':`${S.at+1}번째 칸까지 갔습니다`}. 패를 ${S.swaps}장 바꾸고 ${S.dyed}장 물들였습니다</li><li>${S.round}판을 쳐서 ${s.w}번 이기고 ${s.l}번 졌습니다</li><li>${s.d}번 죽었고, 도깨비를 ${s.b}번 죽게 했습니다</li><li>가장 높은 패: <b>${S.best?S.best.t:'없음'}</b></li></ul><p>완성한 덱은 아래 "내 덱 보기"에서 볼 수 있습니다. 다시 하면 지도와 대왕의 규칙이 바뀝니다.</p><div class="btns">${bt('again','다시 하기',1)}</div>`}
+
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b||b.disabled||busy)return;const d=b.dataset,ph=S.ph,id=b.id;
+ if(d.h){const i=+d.h;sel=sel.includes(i)?sel.filter(x=>x!==i):[...sel,i].slice(-2)}
+ else if(d.c)one=+d.c;
+ else if(d.p){G.lay(S,...sel,+d.p);sel=[];return flip()}
+ else if(d.t)G.keep(S,+d.t);
+ else if(d.s){G.doSmoke(S,+d.s);say('콜록콜록! 내 패가 어디 갔지?')}
+ else if(d.n)G.go(S,+d.n);
+ else if(d.k)G.buy(S,d.k);else if(d.o){G.take(S,+d.o);one=-1}
+ else if(d.e){G.dye(S,one,d.e);one=-1}
+ else if(id==='swap'){G.swap(S,one);one=-1}
+ else if(id==='again')S=newRun();
+ else if(['raise','check','call','die'].includes(id)){G[id](S);S.ph==='call'?say(pick(['겨우 그걸로? 두 배다!','난 지는 패로는 안 올린다. 정말이다!','올려!'])):talk()}
+ else if(id==='cont'){G.cont(S);sel=[];if(S.ph==='lay'&&!S.fixed)say(pick(['자, 다음 판이다.','판돈은 네 목숨이다.','어디 또 해 보자.']))}
+ else if(['buySp','heal','leave','rest','trade','skip'].includes(id)){G[id](S);one=-1}
+ show();if(S.ph!==ph&&!(PLAY.includes(S.ph)&&PLAY.includes(ph)))scrollTo(0,0);
+});
+hot?.snapshot?.(()=>S);
+const boot=d=>{S=d&&d.v===4?d:newRun();S.ph==='flip'?flip():show()};
+hot?.ready?hot.ready(boot):boot(hot?hot.data:load());
+}
+</script>
+</body>
+</html>
