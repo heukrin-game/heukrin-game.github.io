@@ -1,6 +1,7 @@
 // 도깨비 세장섯다 규칙. 화면과 자동 시험이 함께 쓴다.
 const E={f:'불',w:'물',m:'쇠'},SYN={f:'화염',w:'물결',m:'황금'},BIG={f:'대화염',w:'해일',m:'금맥'};
 const EVO={fw:'증기',fm:'쇳물',wf:'온천',wm:'녹',mf:'벼린 칼',mw:'사금'};
+const DUO={fw:'연기',wm:'부식',fm:'달군 쇠'};
 const KIND=[['광','띠'],['열끗','띠'],['광','띠'],['열끗','띠'],['열끗','띠'],['열끗','띠'],['열끗','띠'],['광','열끗'],['열끗','띠'],['열끗','띠']];
 const mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const pick=a=>a[Math.random()*a.length|0];
@@ -70,17 +71,18 @@ const re=(x,y)=>x.g&&y.v<=x.g;
 function els(cs,r){const n={f:0,w:0,m:0};if(r!=='dye')for(const c of cs)if(c.e)n[c.e]+=c.x?2:1;
  const o={n,names:[]};const all3=n.f&&n.w&&n.m;
  for(const k of EK){if(n[k]>=3)o.names.push(BIG[k]);else if(n[k]===2){const z=EK.filter(j=>j!==k&&n[j]);o.names.push(z.length===1?EVO[k+z[0]]:SYN[k])}}
- if(all3)o.names.push('담금질');o.max=Math.min(3,Math.max(n.f,n.w,n.m));return o}
+ if(all3)o.names.push('담금질');
+ else if(!o.names.length){const z=EK.filter(j=>n[j]);if(z.length===2)o.names.push(DUO[z.join('')])}o.max=Math.min(3,Math.max(n.f,n.w,n.m));return o}
 // 세 장의 효과: win 이길 때 배수, lose 질 때 배수, def 방어
 function fx(cs,r){const f={win:1,lose:1,def:1,plus:0,heal:0,gold:0},N=els(cs,r).names,has=(...a)=>a.some(x=>N.includes(x));
  if(has('대화염'))f.win*=2;if(has('화염','증기','쇳물'))f.win*=1.5;
  if(has('해일'))f.def=0;else if(has('물결','온천','녹'))f.def*=.5;
  if(has('금맥'))f.gold+=2;if(has('황금','벼린 칼','사금'))f.gold+=1;
- if(has('증기'))f.smoke=1;if(has('쇳물'))f.pierce=1;if(has('온천'))f.spa=10;if(has('벼린 칼'))f.plus+=10;if(has('사금'))f.pan=1;if(has('담금질'))f.temper=1;
+ if(has('증기','연기'))f.smoke=1;if(has('쇳물'))f.pierce=1;if(has('온천'))f.spa=10;if(has('벼린 칼','달군 쇠'))f.plus+=10;if(has('사금'))f.pan=1;if(has('담금질'))f.temper=1;
  for(const {s} of cs){if(s==='blood'){f.win*=2;f.lose*=2}if(s==='shield')f.def*=.5;if(s==='leech')f.heal+=10;if(s==='free')f.free=1;if(s==='heavy')f.plus+=15}
  return f}
-// 상대가 녹을 띄우면 내 성질은 사라진다
-const seen=(foe,r)=>els(foe,r).names.includes('녹')?'dye':r;
+// 상대가 녹이나 부식을 띄우면 내 성질은 사라진다
+const seen=(foe,r)=>els(foe,r).names.some(n=>n==='녹'||n==='부식')?'dye':r;
 const full=(cs,r,o)=>[...els(cs,r).names,(o||hand(cs,r)).t].join(' ');
 // 승부: w 1/0/-1, how: catch, re, tie. p, q는 각자 고른 족보
 function duel(a,b,r,p,q){const x=p||hand(a,r),y=q||hand(b,r);
